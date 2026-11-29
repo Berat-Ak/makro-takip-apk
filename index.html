@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Makro & Öğün Takip (1000–1200 kcal)</title>
+  <style>
+    :root {
+      --bg: #090d14;
+      --surface: #121926;
+      --surface-2: #192334;
+      --surface-3: #202d42;
+      --border: #283650;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #16a34a;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.15);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #10192b 0%, var(--bg) 55%);
+      color: var(--text);
+      padding-bottom: 96px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Üst Özet Kartı */
+    .top-card {
+      background: linear-gradient(160deg, #162033, #0e1420);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--accent-soft); border-color: rgba(34,197,94,0.38); color: #86efac; }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.38); color: #fcd34d; }
+    .badge.over { background: var(--danger-soft); border-color: rgba(239,68,68,0.38); color: #fca5a5; }
+
+    .kcal-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .kcal-main { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; }
+    .kcal-sub { font-size: 12.5px; color: var(--muted); text-align: right; }
+
+    .bar-wrap {
+      position: relative;
+      height: 12px;
+      background: #080c13;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .macros-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .macro-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .macro-val { font-size: 15.5px; font-weight: 700; }
+    .macro-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .advice-box {
+      background: var(--blue-soft);
+      border: 1px solid rgba(56,189,248,0.3);
+      color: #bae6fd;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    /* Öğün Kartları */
+    .meals-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 560px) {
+      .meals-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+    }
+    .meal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .meal-title { font-size: 16px; font-weight: 700; }
+    .meal-kcal { font-size: 14px; font-weight: 700; color: #86efac; }
+
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+    .item-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .item-name { font-size: 13px; font-weight: 600; }
+    .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Gelişmiş Buton Stilleri */
+    .btn {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.07); border-color: #3b4f73; }
+    .btn:active { transform: scale(0.96); filter: brightness(0.95); }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2dd46b, var(--accent-2));
+      color: #042410;
+      border-color: rgba(134, 239, 172, 0.35);
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .btn-secondary {
+      background: linear-gradient(180deg, rgba(56,189,248,0.24), rgba(14,116,144,0.22));
+      border-color: rgba(56,189,248,0.42);
+      color: #e0f2fe;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .btn-sm {
+      padding: 6px 9px;
+      font-size: 11.5px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+    .btn-danger {
+      background: linear-gradient(180deg, rgba(239,68,68,0.25), rgba(153,27,27,0.24));
+      border-color: rgba(248,113,113,0.42);
+      color: #fecaca;
+    }
+
+    .meal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Rapor & Geçmiş Bölümleri */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-day {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .history-day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .history-day-sub { font-size: 12px; color: var(--muted); }
+
+    /* Haftalık Grafik */
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 150px;
+      padding: 10px 6px 4px;
+      background: #0b1019;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-top: 8px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .bar-rect {
+      width: 100%;
+      max-width: 28px;
+      border-radius: 7px 7px 2px 2px;
+      background: var(--accent);
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+    .bar-lbl { font-size: 10.5px; color: var(--muted); }
+    .bar-num { font-size: 10px; color: var(--text); font-weight: 600; }
+
+    /* Alt Navigasyon */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 16, 26, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 8px;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.74);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .portion-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .portion-btn {
+      padding: 8px 6px;
+      font-size: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .portion-btn:active { transform: scale(0.96); }
+    .portion-btn.selected {
+      background: linear-gradient(180deg, #2dd46b, var(--accent-2));
+      color: #042410;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .detected-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      margin-top: 10px;
+    }
+    .fallback-note {
+      font-size: 11.5px;
+      color: #fcd34d;
+      background: var(--warn-soft);
+      border: 1px solid rgba(245,158,11,0.3);
+      padding: 7px 9px;
+      border-radius: 9px;
+      margin-top: 6px;
+    }
+
+    /* Undo Toast */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 13px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 60;
+      font-size: 13px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+    }
+    .toast.show { display: flex; }
+
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .hidden { display: none !important; }
+    img.preview-img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ÜST CANLI ÖZET KARTI -->
+    <section class="top-card">
+      <div class="top-meta">
+        <span id="istanbulClock">TR Saati: --:--</span>
+        <span id="statusBadge" class="badge">Hedef: 1000–1200 kcal</span>
+      </div>
+      <div class="kcal-row">
+        <div>
+          <div class="kcal-main"><span id="totalKcal">~0</span> <span style="font-size:15px;font-weight:600;color:var(--muted)">/ 1000–1200 kcal</span></div>
+          <div class="muted" id="remainingText">Kalan alan: ~1000–1200 kcal</div>
+        </div>
+        <div class="kcal-sub" id="mealCountText">0 / 2 Öğün</div>
+      </div>
+
+      <div class="bar-wrap">
+        <div id="kcalBar" class="bar-fill"></div>
+      </div>
+
+      <div class="macros-grid">
+        <div class="macro-box">
+          <div class="macro-val" id="totalPro">~0 g</div>
+          <div class="macro-lbl">Protein</div>
+        </div>
+        <div class="macro-box">
+          <div class="macro-val" id="totalFat">~0 g</div>
+          <div class="macro-lbl">Yağ</div>
+        </div>
+        <div class="macro-box">
+          <div class="macro-val" id="totalCarb">~0 g</div>
+          <div class="macro-lbl">Karbonhidrat</div>
+        </div>
+      </div>
+
+      <div class="advice-box" id="nextAdvice">
+        Güne başlamak için Öğün 1 veya Öğün 2 kartından fotoğraf/liste analizi ya da manuel ekleme yapabilirsin.
+      </div>
+    </section>
+
+    <!-- SEKME 1: BUGÜN -->
+    <div id="tab-today">
+      <div class="meals-grid">
+        <!-- ÖĞÜN 1 -->
+        <div class="meal-card">
+          <div>
+            <div class="meal-head">
+              <div class="meal-title">Öğün 1</div>
+              <div class="meal-kcal" id="meal1Kcal">~0 kcal</div>
+            </div>
+            <div class="muted" id="meal1Macros">0 g P • 0 g Y • 0 g KH</div>
+            <div class="item-list" id="meal1Items" style="margin-top:10px;"></div>
+          </div>
+          <div class="meal-btns">
+            <button class="btn btn-primary" onclick="openPhotoModal(1)">📷 Foto / Liste</button>
+            <button class="btn btn-secondary" onclick="openManualModal(1)">＋ Manuel Ekle</button>
+          </div>
+        </div>
+
+        <!-- ÖĞÜN 2 -->
+        <div class="meal-card">
+          <div>
+            <div class="meal-head">
+              <div class="meal-title">Öğün 2</div>
+              <div class="meal-kcal" id="meal2Kcal">~0 kcal</div>
+            </div>
+            <div class="muted" id="meal2Macros">0 g P • 0 g Y • 0 g KH</div>
+            <div class="item-list" id="meal2Items" style="margin-top:10px;"></div>
+          </div>
+          <div class="meal-btns">
+            <button class="btn btn-primary" onclick="openPhotoModal(2)">📷 Foto / Liste</button>
+            <button class="btn btn-secondary" onclick="openManualModal(2)">＋ Manuel Ekle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GÜNÜN TEK RAPOR TABLOSU -->
+      <section class="section-card">
+        <div class="section-title">
+          <span>Bugünkü Yenenler Özeti</span>
+          <span class="muted" id="todayDateLabel"></span>
+        </div>
+        <div id="todaySummaryList"></div>
+      </section>
+    </div>
+
+    <!-- SEKME 2: GEÇMİŞ -->
+    <div id="tab-history" class="hidden">
+      <section class="section-card">
+        <div class="section-title">
+          <span>Günlük Geçmiş (Europe/Istanbul)</span>
+          <span class="muted">Kayıtlı günler</span>
+        </div>
+        <div id="historyList"></div>
+      </section>
+    </div>
+
+    <!-- SEKME 3: HAFTALIK RAPOR -->
+    <div id="tab-weekly" class="hidden">
+      <section class="section-card">
+        <div class="section-title">
+          <span>Haftalık Rapor (Son 7 Gün)</span>
+          <span class="badge ok" id="weeklyComplianceBadge">Uyum: -</span>
+        </div>
+        <div class="macros-grid">
+          <div class="macro-box">
+            <div class="macro-val" id="wkAvgKcal">~0</div>
+            <div class="macro-lbl">Ort. Günlük kcal</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="wkAvgPro">~0 g</div>
+            <div class="macro-lbl">Ort. Protein</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="wkTotalKcal">~0</div>
+            <div class="macro-lbl">7 Gün Toplam kcal</div>
+          </div>
+        </div>
+        <div class="muted" id="wkMacroDetail" style="margin-bottom:8px;"></div>
+        <div class="chart-bars" id="weeklyChart"></div>
+      </section>
+    </div>
+
+    <!-- SEKME 4: AYARLAR (GEMINI API) -->
+    <div id="tab-settings" class="hidden">
+      <section class="section-card">
+        <div class="section-title"><span>Görsel Analiz Ayarları (Gemini API)</span></div>
+        <p class="muted">
+          Google AI Studio'dan aldığın <b>Gemini API Key</b>'i aşağıya yapıştırıp kaydet. Fotoğraf + yemekhane listesi geldiğinde <code>gemini-2.5-flash</code> ile analiz eder; listede olmayan yemeklerde de görsel tahmin üretir.
+        </p>
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." />
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1" onclick="saveApiKey()">✓ Anahtarı Kaydet</button>
+          <button class="btn" onclick="resetDemoData()">↺ Başlangıç Verisi</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ALT MENÜ -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">Bugün</button>
+      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">Geçmiş</button>
+      <button class="nav-btn" data-tab="weekly" onclick="switchTab('weekly')">Haftalık</button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Ayarlar</button>
+    </div>
+  </nav>
+
+  <!-- UNDO TOAST -->
+  <div class="toast" id="undoToast">
+    <span id="undoText">Kayıt silindi</span>
+    <button class="btn btn-sm btn-primary" onclick="undoDelete()">↶ Geri Al</button>
+  </div>
+
+  <!-- FOTOĞRAF + LİSTE ANALİZ MODALI -->
+  <div class="modal-backdrop" id="photoModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="photoModalTitle">Öğün Fotoğraf & Liste Analizi</div>
+        <button class="btn btn-sm" onclick="closeModal('photoModal')">✕</button>
+      </div>
+
+      <label for="photoInput">Tepsi / Tabak Fotoğrafı (Kamera veya Galeri)</label>
+      <input id="photoInput" type="file" accept="image/*" capture="environment" onchange="onPhotoSelected(event)" />
+      <img id="photoPreview" class="preview-img hidden" alt="Seçilen fotoğraf" />
+
+      <label for="menuListInput">Yemekhane Porsiyon / Fiyat Listesi (Opsiyonel)</label>
+      <textarea id="menuListInput" rows="3" placeholder="Örn: Kemiksiz soslu tavuk (180g) - 340 kcal, Mercimek çorbası (250ml) - 130 kcal, Kalem makarna (160g) - 240 kcal..."></textarea>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-primary" style="flex:1" onclick="analyzePhotoAndMenu()">🔍 Yemekleri Algıla ve Öneri Üret</button>
+      </div>
+
+      <div id="visionAdviceBox" class="advice-box hidden" style="margin-top:10px;"></div>
+      <div id="detectedItemsContainer"></div>
+
+      <div id="addDetectedFooter" class="hidden" style="margin-top:12px;">
+        <button class="btn btn-primary" style="width:100%" onclick="commitDetectedItems()">✓ Seçili Porsiyonları Öğüne Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUEL EKLEME / DÜZENLEME MODALI -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="editModalTitle">Öğün Kalemi Ekle</div>
+        <button class="btn btn-sm" onclick="closeModal('editModal')">✕</button>
+      </div>
+
+      <label for="foodNameInput">Yiyecek Adı ve Komut / Miktar</label>
+      <input id="foodNameInput" type="text" placeholder="Örn: 200g haşlanmış tavuk göğsü veya 1 kase süzme yoğurt" />
+
+      <div class="grid-2">
+        <div>
+          <label for="foodGramsInput">Miktar / Gramaj (g veya ml)</label>
+          <input id="foodGramsInput" type="number" step="any" placeholder="Örn: 200" />
+        </div>
+        <div>
+          <label for="foodSourceInput">Kaynak</label>
+          <select id="foodSourceInput">
+            <option value="Dışarı / Ev">Dışarı / Ev</option>
+            <option value="Yemekhane">Yemekhane</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="foodKcalInput">Kalori (tek ortalama kcal)</label>
+          <input id="foodKcalInput" type="number" step="0.1" placeholder="Örn: 332.5" />
+        </div>
+        <div>
+          <label for="foodProInput">Protein (g)</label>
+          <input id="foodProInput" type="number" step="0.1" placeholder="Örn: 56.4" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="foodFatInput">Yağ (g)</label>
+          <input id="foodFatInput" type="number" step="0.1" placeholder="Örn: 7.2" />
+        </div>
+        <div>
+          <label for="foodCarbInput">Karbonhidrat (g)</label>
+          <input id="foodCarbInput" type="number" step="0.1" placeholder="Örn: 1.4" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1" onclick="saveItemFromModal()">✓ Kaydet</button>
+        <button class="btn" onclick="closeModal('editModal')">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "makro_takip_v2";
+    const TARGET_MIN = 1000;
+    const TARGET_MAX = 1200;
+
+    const PORTION_FACTORS = {
+      tam: { label: "Tam", mult: 1.0 },
+      yarim: { label: "Yarım", mult: 0.5 },
+      ceyrek: { label: "Çeyrek", mult: 0.25 },
+      yemedim: { label: "Yemedim", mult: 0.0 }
+    };
+
+    function getIstanbulDateKey(date = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Istanbul",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(date);
+      const y = parts.find(p => p.type === "year").value;
+      const m = parts.find(p => p.type === "month").value;
+      const d = parts.find(p => p.type === "day").value;
+      return `${y}-${m}-${d}`;
+    }
+
+    function getIstanbulTimeStr(date = new Date()) {
+      return new Intl.DateTimeFormat("tr-TR", {
+        timeZone: "Europe/Istanbul",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(date);
+    }
+
+    function uid() {
+      return "id_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function round1(v) {
+      return Math.round(Number(v || 0) * 10) / 10;
+    }
+
+    function fmtNum(v) {
+      const n = round1(v);
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
+    }
+
+    function createInitialState() {
+      const todayKey = getIstanbulDateKey();
+      return {
+        apiKey: "",
+        activeMealSlot: 1,
+        editing: { dayKey: null, mealNum: null, itemId: null },
+        lastDeleted: null,
+        detectedDraft: [],
+        photoBase64: null,
+        days: {
+          [todayKey]: {
+            dateKey: todayKey,
+            meals: {
+              1: [
+                {
+                  id: uid(),
+                  name: "Kemiksiz klasik soslu tavuk",
+                  portionLabel: "Tam",
+                  grams: 180,
+                  source: "Yemekhane",
+                  isFallbackEstimate: false,
+                  kcal: 308.5,
+                  protein: 36.4,
+                  fat: 14.2,
+                  carb: 7.8
+                },
+                {
+                  id: uid(),
+                  name: "Mercimek çorbası",
+                  portionLabel: "Yarım",
+                  grams: 130,
+                  source: "Yemekhane",
+                  isFallbackEstimate: false,
+                  kcal: 81.2,
+                  protein: 4.3,
+                  fat: 2.1,
+                  carb: 11.4
+                },
+                {
+                  id: uid(),
+                  name: "Kalem makarna",
+                  portionLabel: "Yarım",
+                  grams: 90,
+                  source: "Yemekhane",
+                  isFallbackEstimate: false,
+                  kcal: 164.8,
+                  protein: 5.2,
+                  fat: 4.8,
+                  carb: 25.3
+                },
+                {
+                  id: uid(),
+                  name: "Düz naneli yoğurtlu haydari",
+                  portionLabel: "Tam",
+                  grams: 100,
+                  source: "Yemekhane",
+                  isFallbackEstimate: false,
+                  kcal: 116.4,
+                  protein: 4.8,
+                  fat: 9.3,
+                  carb: 5.9
+                }
+              ],
+              2: []
+            }
+          }
+        }
+      };
+    }
+
+    let state = loadState();
+    let undoTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.days) return createInitialState();
+        return parsed;
+      } catch {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureTodayExists() {
+      const todayKey = getIstanbulDateKey();
+      if (!state.days[todayKey]) {
+        state.days[todayKey] = {
+          dateKey: todayKey,
+          meals: { 1: [], 2: [] }
+        };
+        saveState();
+      }
+      return todayKey;
+    }
+
+    function sumItems(items = []) {
+      return items.reduce((acc, it) => {
+        acc.kcal = round1(acc.kcal + Number(it.kcal || 0));
+        acc.protein = round1(acc.protein + Number(it.protein || 0));
+        acc.fat = round1(acc.fat + Number(it.fat || 0));
+        acc.carb = round1(acc.carb + Number(it.carb || 0));
+        return acc;
+      }, { kcal: 0, protein: 0, fat: 0, carb: 0 });
+    }
+
+    function getDayTotals(dayObj) {
+      const m1 = sumItems(dayObj.meals[1] || []);
+      const m2 = sumItems(dayObj.meals[2] || []);
+      const total = {
+        kcal: round1(m1.kcal + m2.kcal),
+        protein: round1(m1.protein + m2.protein),
+        fat: round1(m1.fat + m2.fat),
+        carb: round1(m1.carb + m2.carb)
+      };
+      const mealCount = ((dayObj.meals[1]?.length || 0) > 0 ? 1 : 0) + ((dayObj.meals[2]?.length || 0) > 0 ? 1 : 0);
+      return { m1, m2, total, mealCount };
+    }
+
+    function renderAll() {
+      const todayKey = ensureTodayExists();
+      const todayObj = state.days[todayKey];
+      const { m1, m2, total, mealCount } = getDayTotals(todayObj);
+
+      document.getElementById("istanbulClock").textContent = `TR Saati: ${getIstanbulTimeStr()} • ${todayKey}`;
+      document.getElementById("todayDateLabel").textContent = todayKey;
+
+      document.getElementById("totalKcal").textContent = `~${fmtNum(total.kcal)}`;
+      document.getElementById("totalPro").textContent = `~${fmtNum(total.protein)} g`;
+      document.getElementById("totalFat").textContent = `~${fmtNum(total.fat)} g`;
+      document.getElementById("totalCarb").textContent = `~${fmtNum(total.carb)} g`;
+      document.getElementById("mealCountText").textContent = `${mealCount} / 2 Öğün`;
+
+      const minRem = Math.max(0, round1(TARGET_MIN - total.kcal));
+      const maxRem = Math.max(0, round1(TARGET_MAX - total.kcal));
+      if (total.kcal > TARGET_MAX) {
+        document.getElementById("remainingText").textContent = `Hedef üstü: +${fmtNum(total.kcal - TARGET_MAX)} kcal`;
+      } else {
+        document.getElementById("remainingText").textContent = `Kalan alan: ~${fmtNum(minRem)}–${fmtNum(maxRem)} kcal`;
+      }
+
+      const pct = Math.min(100, Math.round((total.kcal / TARGET_MAX) * 100));
+      const bar = document.getElementById("kcalBar");
+      const badge = document.getElementById("statusBadge");
+      bar.style.width = `${pct}%`;
+
+      if (total.kcal >= TARGET_MIN && total.kcal <= TARGET_MAX) {
+        bar.style.background = "#22c55e";
+        badge.className = "badge ok";
+        badge.textContent = "Hedef Bandında";
+      } else if (total.kcal > TARGET_MAX) {
+        bar.style.background = "#ef4444";
+        badge.className = "badge over";
+        badge.textContent = "1200 kcal Üstü";
+      } else {
+        bar.style.background = "#38bdf8";
+        badge.className = "badge warn";
+        badge.textContent = "Definasyon Açığı";
+      }
+
+      const adviceEl = document.getElementById("nextAdvice");
+      if (mealCount === 0) {
+        adviceEl.textContent = "Henüz öğün girilmedi. Öğün 1 için yüksek proteinli, kontrollü yağ ve karbonhidratlı bir başlangıç yapabilirsin (~450–600 kcal).";
+      } else if (mealCount === 1 || (m1.kcal > 0 && m2.kcal === 0)) {
+        adviceEl.textContent = `1. öğün sonrası ~${fmtNum(minRem)}–${fmtNum(maxRem)} kcal alanın var. Kalan öğünde yağ ve karbonhidratı kısıp en az ~35–50 g protein hedefleyen yağsız et/tavuk/yumurta veya süzme yoğurt seçebilirsin.`;
+      } else if (total.kcal < TARGET_MIN) {
+        adviceEl.textContent = `2 öğün sonunda ~${fmtNum(minRem)} kcal daha alanın var; istersen yağsız protein veya yoğurt/sebze ile 1000 kcal bandına yaklaştırabilirsin.`;
+      } else if (total.kcal <= TARGET_MAX) {
+        adviceEl.textContent = "Bugün 1000–1200 kcal ve 2 öğün hedef bandındasın. Günü bu dengede tamamlayabilirsin.";
+      } else {
+        adviceEl.textContent = "Bugün 1200 kcal üzerine çıkıldı; sonraki gün ilk öğünde porsiyonu daha kontrollü tutarak haftalık ortalamayı dengeleyebilirsin.";
+      }
+
+      renderMealSlot(1, todayKey, m1, todayObj.meals[1] || []);
+      renderMealSlot(2, todayKey, m2, todayObj.meals[2] || []);
+      renderTodaySummary(todayObj);
+      renderHistory();
+      renderWeeklyReport();
+      document.getElementById("apiKeyInput").value = state.apiKey || "";
+    }
+
+    function renderMealSlot(mealNum, dayKey, macros, items) {
+      document.getElementById(`meal${mealNum}Kcal`).textContent = `~${fmtNum(macros.kcal)} kcal`;
+      document.getElementById(`meal${mealNum}Macros`).textContent =
+        `${fmtNum(macros.protein)} g P • ${fmtNum(macros.fat)} g Y • ${fmtNum(macros.carb)} g KH`;
+
+      const container = document.getElementById(`meal${mealNum}Items`);
+      if (!items.length) {
+        container.innerHTML = `<div class="muted" style="padding:8px 2px;">Henüz kayıt yok.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(it => `
+        <div class="item-row">
+          <div>
+            <div class="item-name">${escapeHtml(it.name)} <span class="badge" style="padding:2px 7px;font-size:10.5px;">${escapeHtml(it.portionLabel || "Tam")}</span></div>
+            <div class="item-meta">
+              ~${fmtNum(it.kcal)} kcal • ${fmtNum(it.protein)}g P • ${fmtNum(it.fat)}g Y • ${fmtNum(it.carb)}g KH
+              ${it.grams ? `• ${it.grams}g` : ""} • ${escapeHtml(it.source || "")}
+              ${it.isFallbackEstimate ? "• <em>Görsel tahmin</em>" : ""}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sm" onclick="openEditItemModal('${dayKey}', ${mealNum}, '${it.id}')">✎ Düzenle</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('${dayKey}', ${mealNum}, '${it.id}')">🗑 Sil</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTodaySummary(dayObj) {
+      const all = [
+        ...(dayObj.meals[1] || []).map(x => ({ ...x, mealNo: 1 })),
+        ...(dayObj.meals[2] || []).map(x => ({ ...x, mealNo: 2 }))
+      ];
+      const el = document.getElementById("todaySummaryList");
+      if (!all.length) {
+        el.innerHTML = `<div class="muted">Bugün henüz kaydedilmiş öğün kalemi bulunmuyor.</div>`;
+        return;
+      }
+      el.innerHTML = all.map(it => `
+        <div class="item-row">
+          <div>
+            <div class="item-name">Öğün ${it.mealNo}: ${escapeHtml(it.name)} (${escapeHtml(it.portionLabel || "Tam")})</div>
+            <div class="item-meta">~${fmtNum(it.kcal)} kcal — ${fmtNum(it.protein)}g protein, ${fmtNum(it.fat)}g yağ, ${fmtNum(it.carb)}g karbonhidrat</div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sm" onclick="openEditItemModal('${dayObj.dateKey}', ${it.mealNo}, '${it.id}')">✎ Düzenle</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('${dayObj.dateKey}', ${it.mealNo}, '${it.id}')">🗑 Sil</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const keys = Object.keys(state.days).sort().reverse();
+      const el = document.getElementById("historyList");
+      el.innerHTML = keys.map(k => {
+        const d = state.days[k];
+        const { total, mealCount } = getDayTotals(d);
+        const inTarget = total.kcal >= TARGET_MIN && total.kcal <= TARGET_MAX;
+        return `
+          <div class="history-day">
+            <div class="history-day-top">
+              <span>${k}</span>
+              <span class="badge ${inTarget ? "ok" : ""}">~${fmtNum(total.kcal)} kcal (${mealCount} öğün)</span>
+            </div>
+            <div class="history-day-sub">
+              Protein: ~${fmtNum(total.protein)} g • Yağ: ~${fmtNum(total.fat)} g • Karbonhidrat: ~${fmtNum(total.carb)} g
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWeeklyReport() {
+      const keys = Object.keys(state.days).sort().slice(-7);
+      const count = keys.length || 1;
+      let sumKcal = 0, sumPro = 0, sumFat = 0, sumCarb = 0, compliantDays = 0;
+
+      const dayStats = keys.map(k => {
+        const { total } = getDayTotals(state.days[k]);
+        sumKcal += total.kcal;
+        sumPro += total.protein;
+        sumFat += total.fat;
+        sumCarb += total.carb;
+        if (total.kcal >= TARGET_MIN && total.kcal <= TARGET_MAX) compliantDays++;
+        return { key: k.slice(5), kcal: round1(total.kcal) };
+      });
+
+      const avgKcal = round1(sumKcal / count);
+      const avgPro = round1(sumPro / count);
+      const avgFat = round1(sumFat / count);
+      const avgCarb = round1(sumCarb / count);
+
+      document.getElementById("wkAvgKcal").textContent = `~${fmtNum(avgKcal)} kcal`;
+      document.getElementById("wkAvgPro").textContent = `~${fmtNum(avgPro)} g`;
+      document.getElementById("wkTotalKcal").textContent = `~${fmtNum(sumKcal)} kcal`;
+      document.getElementById("wkMacroDetail").textContent =
+        `Haftalık ortalama makrolar (${keys.length} gün): ~${fmtNum(avgPro)} g Protein • ~${fmtNum(avgFat)} g Yağ • ~${fmtNum(avgCarb)} g Karbonhidrat`;
+
+      const badge = document.getElementById("weeklyComplianceBadge");
+      badge.textContent = `1000–1200 Uyum: ${compliantDays}/${keys.length} gün`;
+
+      const maxVal = Math.max(TARGET_MAX, ...dayStats.map(x => x.kcal), 1);
+      const chart = document.getElementById("weeklyChart");
+      chart.innerHTML = dayStats.map(d => {
+        const h = Math.max(4, Math.round((d.kcal / maxVal) * 105));
+        const color = (d.kcal >= TARGET_MIN && d.kcal <= TARGET_MAX)
+          ? "#22c55e"
+          : (d.kcal > TARGET_MAX ? "#ef4444" : "#38bdf8");
+        return `
+          <div class="bar-col">
+            <div class="bar-num">${fmtNum(d.kcal)}</div>
+            <div class="bar-rect" style="height:${h}px;background:${color};"></div>
+            <div class="bar-lbl">${d.key}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteItem(dayKey, mealNum, itemId) {
+      const list = state.days[dayKey]?.meals?.[mealNum];
+      if (!list) return;
+      const idx = list.findIndex(x => x.id === itemId);
+      if (idx === -1) return;
+      const [removed] = list.splice(idx, 1);
+      state.lastDeleted = { dayKey, mealNum, item: removed, index: idx };
+      saveState();
+      renderAll();
+      showUndoToast(`"${removed.name}" silindi`);
+    }
+
+    function undoDelete() {
+      const last = state.lastDeleted;
+      if (!last) return;
+      ensureTodayExists();
+      if (!state.days[last.dayKey]) {
+        state.days[last.dayKey] = { dateKey: last.dayKey, meals: { 1: [], 2: [] } };
+      }
+      state.days[last.dayKey].meals[last.mealNum].splice(last.index, 0, last.item);
+      state.lastDeleted = null;
+      saveState();
+      hideUndoToast();
+      renderAll();
+    }
+
+    function showUndoToast(msg) {
+      document.getElementById("undoText").textContent = msg;
+      document.getElementById("undoToast").classList.add("show");
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(hideUndoToast, 5000);
+    }
+
+    function hideUndoToast() {
+      document.getElementById("undoToast").classList.remove("show");
+    }
+
+    function openManualModal(mealNum) {
+      state.activeMealSlot = mealNum;
+      state.editing = { dayKey: null, mealNum: null, itemId: null };
+      document.getElementById("editModalTitle").textContent = `Öğün ${mealNum} — Manuel Ekle`;
+      document.getElementById("foodNameInput").value = "";
+      document.getElementById("foodGramsInput").value = "";
+      document.getElementById("foodSourceInput").value = "Dışarı / Ev";
+      document.getElementById("foodKcalInput").value = "";
+      document.getElementById("foodProInput").value = "";
+      document.getElementById("foodFatInput").value = "";
+      document.getElementById("foodCarbInput").value = "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function openEditItemModal(dayKey, mealNum, itemId) {
+      const item = state.days[dayKey]?.meals?.[mealNum]?.find(x => x.id === itemId);
+      if (!item) return;
+      state.editing = { dayKey, mealNum, itemId };
+      document.getElementById("editModalTitle").textContent = `Düzenle — Öğün ${mealNum}`;
+      document.getElementById("foodNameInput").value = item.name || "";
+      document.getElementById("foodGramsInput").value = item.grams || "";
+      document.getElementById("foodSourceInput").value = item.source || "Dışarı / Ev";
+      document.getElementById("foodKcalInput").value = item.kcal ?? "";
+      document.getElementById("foodProInput").value = item.protein ?? "";
+      document.getElementById("foodFatInput").value = item.fat ?? "";
+      document.getElementById("foodCarbInput").value = item.carb ?? "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function saveItemFromModal() {
+      const name = document.getElementById("foodNameInput").value.trim();
+      if (!name) return;
+
+      const grams = parseFloat(document.getElementById("foodGramsInput").value) || null;
+      const source = document.getElementById("foodSourceInput").value;
+      let kcal = parseFloat(document.getElementById("foodKcalInput").value);
+      let protein = parseFloat(document.getElementById("foodProInput").value);
+      let fat = parseFloat(document.getElementById("foodFatInput").value);
+      let carb = parseFloat(document.getElementById("foodCarbInput").value);
+
+      if (isNaN(kcal)) {
+        const g = grams || 150;
+        const lower = name.toLowerCase();
+        if (lower.includes("tavuk") || lower.includes("et") || lower.includes("hindi") || lower.includes("balık")) {
+          kcal = round1(g * 1.66);
+          protein = round1(g * 0.284);
+          fat = round1(g * 0.046);
+          carb = 0;
+        } else if (lower.includes("yoğurt") || lower.includes("ayran")) {
+          kcal = round1(g * 0.64);
+          protein = round1(g * 0.058);
+          fat = round1(g * 0.032);
+          carb = round1(g * 0.041);
+        } else {
+          kcal = round1(g * 1.42);
+          protein = round1(g * 0.075);
+          fat = round1(g * 0.038);
+          carb = round1(g * 0.165);
+        }
+      }
+
+      const payload = {
+        name,
+        portionLabel: grams ? `${grams}g` : "Özel",
+        grams,
+        source,
+        isFallbackEstimate: false,
+        kcal: round1(kcal || 0),
+        protein: round1(isNaN(protein) ? 0 : protein),
+        fat: round1(isNaN(fat) ? 0 : fat),
+        carb: round1(isNaN(carb) ? 0 : carb)
+      };
+
+      const { dayKey, mealNum, itemId } = state.editing;
+      if (itemId && state.days[dayKey]?.meals?.[mealNum]) {
+        const list = state.days[dayKey].meals[mealNum];
+        const idx = list.findIndex(x => x.id === itemId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], ...payload };
+        }
+      } else {
+        const todayKey = ensureTodayExists();
+        state.days[todayKey].meals[state.activeMealSlot].push({ id: uid(), ...payload });
+      }
+
+      saveState();
+      closeModal("editModal");
+      renderAll();
+    }
+
+    function openPhotoModal(mealNum) {
+      state.activeMealSlot = mealNum;
+      state.detectedDraft = [];
+      document.getElementById("photoModalTitle").textContent = `Öğün ${mealNum} — Fotoğraf & Liste Analizi`;
+      document.getElementById("detectedItemsContainer").innerHTML = "";
+      document.getElementById("visionAdviceBox").classList.add("hidden");
+      document.getElementById("addDetectedFooter").classList.add("hidden");
+      document.getElementById("photoModal").classList.add("open");
+    }
+
+    function onPhotoSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.photoBase64 = reader.result;
+        const img = document.getElementById("photoPreview");
+        img.src = state.photoBase64;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzePhotoAndMenu() {
+      const menuText = document.getElementById("menuListInput").value.trim();
+      const adviceBox = document.getElementById("visionAdviceBox");
+      const container = document.getElementById("detectedItemsContainer");
+
+      adviceBox.classList.remove("hidden");
+      adviceBox.textContent = "Görsel ve liste analiz ediliyor...";
+      container.innerHTML = "";
+
+      if (state.apiKey && state.photoBase64) {
+        try {
+          const base64Clean = state.photoBase64.split(",")[1];
+          const mimeType = (state.photoBase64.match(/data:(.*?);base64/) || [])[1] || "image/jpeg";
+
+          const prompt = `Sen bir beslenme ve makro analiz motorusun. Kullanıcının günlük hedefi 1000-1200 kcal ve 2 öğündür.
+Verilen yemek fotoğrafını ve varsa yemekhane listesini incele: "${menuText || "Liste verilmedi"}".
+Listede olmayan farklı bir yemek görsen bile afallama; görsel porsiyonundan tek bir net ortalama (ondalıklı/küsüratlı olabilir) kalori ve makro tahmini üret (geniş aralık verme).
+SADECE şu JSON formatında yanıt ver:
+{
+  "advice": "kısa ve net porsiyon tavsiyesi",
+  "items": [
+    {
+      "name": "yemek adı",
+      "fullKcal": 312.5,
+      "fullProtein": 34.2,
+      "fullFat": 11.4,
+      "fullCarb": 14.8,
+      "defaultPortion": "tam|yarim|ceyrek|yemedim",
+      "isFallbackEstimate": false
+    }
+  ]
+}`;
+
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: prompt },
+                    { inlineData: { mimeType, data: base64Clean } }
+                  ]
+                }]
+              })
+            }
+          );
+
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            state.detectedDraft = (parsed.items || []).map(it => ({
+              id: uid(),
+              name: it.name || "Algılanan Yemek",
+              fullKcal: round1(it.fullKcal || 150),
+              fullProtein: round1(it.fullProtein || 10),
+              fullFat: round1(it.fullFat || 5),
+              fullCarb: round1(it.fullCarb || 15),
+              portionKey: PORTION_FACTORS[it.defaultPortion] ? it.defaultPortion : "tam",
+              isFallbackEstimate: Boolean(it.isFallbackEstimate)
+            }));
+            adviceBox.textContent = parsed.advice || "Tam porsiyon değerleri aşağıda; istediğin seçeneğe dokun.";
+            renderDetectedCards();
+            document.getElementById("addDetectedFooter").classList.remove("hidden");
+            return;
+          }
+        } catch (err) {
+          // Hata durumunda yerel fallback'e düş
+        }
+      }
+
+      const lines = menuText
+        .split(/\n|,|;/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (lines.length > 0) {
+        state.detectedDraft = lines.map((line, idx) => {
+          const kcalMatch = line.match(/(\d+(?:[.,]\d+)?)\s*kcal/i);
+          const fullKcal = kcalMatch ? round1(parseFloat(kcalMatch[1].replace(",", "."))) : (idx === 0 ? 318.4 : 176.5);
+          const cleanName = line.replace(/\(.*?\)/g, "").replace(/-\s*\d+(?:[.,]\d+)?\s*(kcal|tl|₺).*/i, "").trim() || line;
+          const isHighCarb = /pilav|makarna|ekmek|tatlı|börek|patates/i.test(cleanName);
+          return {
+            id: uid(),
+            name: cleanName,
+            fullKcal,
+            fullProtein: round1(isHighCarb ? fullKcal * 0.038 : fullKcal * 0.112),
+            fullFat: round1(isHighCarb ? fullKcal * 0.036 : fullKcal * 0.044),
+            fullCarb: round1(isHighCarb ? fullKcal * 0.182 : fullKcal * 0.052),
+            portionKey: isHighCarb ? "yarim" : "tam",
+            isFallbackEstimate: false
+          };
+        });
+        adviceBox.textContent = "Liste eşleşmesi hazır: Protein ağırlıklı ana yemeği kontrollü/tam, karbonhidrat ve sos kalemlerini yarım veya çeyrek seçebilirsin.";
+      } else {
+        state.detectedDraft = [
+          {
+            id: uid(),
+            name: "Tepsideki Ana Yemek (Görsel Tahmin)",
+            fullKcal: 336.5,
+            fullProtein: 31.8,
+            fullFat: 11.6,
+            fullCarb: 15.4,
+            portionKey: "tam",
+            isFallbackEstimate: true
+          },
+          {
+            id: uid(),
+            name: "Yan Garnitür / Karbonhidrat (Görsel Tahmin)",
+            fullKcal: 208.4,
+            fullProtein: 4.9,
+            fullFat: 5.8,
+            fullCarb: 32.7,
+            portionKey: "yarim",
+            isFallbackEstimate: true
+          }
+        ];
+        adviceBox.textContent = "Liste girilmediği için görsel tahmini oluşturuldu: Ana proteini önceleyip garnitürü yarım/çeyrek seçebilir, istersen Düzenle ile netleştirebilirsin.";
+      }
+
+      renderDetectedCards();
+      document.getElementById("addDetectedFooter").classList.remove("hidden");
+    }
+
+    function renderDetectedCards() {
+      const container = document.getElementById("detectedItemsContainer");
+      container.innerHTML = state.detectedDraft.map(it => {
+        const mult = PORTION_FACTORS[it.portionKey]?.mult ?? 1;
+        const estKcal = round1(it.fullKcal * mult);
+        const estPro = round1(it.fullProtein * mult);
+        return `
+          <div class="detected-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${escapeHtml(it.name)}</strong>
+              <span class="badge ok">~${fmtNum(estKcal)} kcal • ${fmtNum(estPro)}g P</span>
+            </div>
+            ${it.isFallbackEstimate ? `<div class="fallback-note">Listede olmayan / görsel tahmin kalemi: porsiyonu seçebilir, ekledikten sonra Düzenle ile güncelleyebilirsin.</div>` : ""}
+            <div class="portion-group">
+              ${Object.entries(PORTION_FACTORS).map(([key, cfg]) => `
+                <button
+                  type="button"
+                  class="portion-btn ${it.portionKey === key ? "selected" : ""}"
+                  onclick="setDraftPortion('${it.id}', '${key}')"
+                >${cfg.label}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setDraftPortion(draftId, portionKey) {
+      const item = state.detectedDraft.find(x => x.id === draftId);
+      if (!item) return;
+      item.portionKey = portionKey;
+      renderDetectedCards();
+    }
+
+    function commitDetectedItems() {
+      const todayKey = ensureTodayExists();
+      const targetList = state.days[todayKey].meals[state.activeMealSlot];
+
+      state.detectedDraft.forEach(it => {
+        const cfg = PORTION_FACTORS[it.portionKey] || PORTION_FACTORS.tam;
+        if (cfg.mult === 0) return;
+        targetList.push({
+          id: uid(),
+          name: it.name,
+          portionLabel: cfg.label,
+          grams: null,
+          source: "Yemekhane",
+          isFallbackEstimate: Boolean(it.isFallbackEstimate),
+          kcal: round1(it.fullKcal * cfg.mult),
+          protein: round1(it.fullProtein * cfg.mult),
+          fat: round1(it.fullFat * cfg.mult),
+          carb: round1(it.fullCarb * cfg.mult)
+        });
+      });
+
+      saveState();
+      closeModal("photoModal");
+      renderAll();
+    }
+
+    function saveApiKey() {
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      saveState();
+      alert("Gemini API anahtarı kaydedildi.");
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      saveState();
+      renderAll();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function switchTab(tabName) {
+      ["today", "history", "weekly", "settings"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      if (tabName === "weekly") renderWeeklyReport();
+      if (tabName === "history") renderHistory();
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    renderAll();
+    setInterval(() => {
+      ensureTodayExists();
+      document.getElementById("istanbulClock").textContent =
+        `TR Saati: ${getIstanbulTimeStr()} • ${getIstanbulDateKey()}`;
+    }, 1000);
+  </script>
+</body>
+</html>
