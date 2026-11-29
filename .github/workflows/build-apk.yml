@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -23,23 +23,38 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Prepare web directory and Capacitor config
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ] && [ ! -f "www/index.html" ]; then
+            cp index.html www/index.html
+          fi
+          if [ ! -f "www/index.html" ]; then
+            echo "HATA: Depoda index.html bulunamadi!"
+            exit 1
+          fi
+          if [ ! -f "package.json" ]; then
+            npm init -y
+          fi
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          if [ ! -f "capacitor.config.json" ]; then
+            npx cap init "Makro Takip" "com.berat.makrotakip" --web-dir=www
+          fi
 
-      - name: Add Android platform & sync
+      - name: Build Android Project & Sync
         run: |
           rm -rf android
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Compile Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: makro-takip-debug-apk
+          name: makro-takip-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
