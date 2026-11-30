@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Makro & Öğün Takip Pro</title>
+  <title>Makro & Öğün Takip Pro v7</title>
   <style>
     :root {
-      --bg: #f4f7f9;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-2: #f8fafc;
       --surface-3: #eef2f6;
@@ -14,29 +14,60 @@
       --text: #0f172a;
       --muted: #64748b;
       --navy: #142238;
-      --mint: #2ec49c;
-      --mint-soft: rgba(46, 196, 156, 0.14);
+      --navy-2: #1e3354;
+
+      /* 5'li Evrensel Makro Renk Sistemi */
+      --kcal-color: #059669;
+      --kcal-bright: #10b981;
+      --kcal-bg: rgba(16, 185, 129, 0.12);
+
+      --pro-color: #e11d48;
+      --pro-bg: rgba(244, 63, 94, 0.10);
+
+      --carb-color: #0284c7;
+      --carb-bg: rgba(14, 165, 233, 0.10);
+
+      --fat-color: #d97706;
+      --fat-bg: rgba(245, 158, 11, 0.12);
+
+      --fiber-color: #7c3aed;
+      --fiber-bg: rgba(124, 58, 237, 0.10);
+
       --green: #16a34a;
       --green-soft: rgba(22, 163, 74, 0.14);
-      --amber: #eab308;
-      --amber-soft: rgba(234, 179, 8, 0.18);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
       --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.15);
+      --red-soft: rgba(239, 68, 68, 0.14);
       --indigo: #4f46e5;
       --indigo-soft: rgba(79, 70, 229, 0.12);
-      --pink: #f87171;
-      --sky: #38bdf8;
-      --yellow: #facc15;
-      --brown: #a16207;
-      --radius: 20px;
+
+      --radius: 22px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.045);
+      --shadow-float: 0 14px 34px rgba(15, 23, 42, 0.22);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
       background: var(--bg);
       color: var(--text);
       padding-top: calc(8px + var(--safe-top));
@@ -44,645 +75,438 @@
       line-height: 1.45;
     }
 
-    .app {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 8px 14px 24px;
-    }
+    .app { max-width: 680px; margin: 0 auto; padding: 8px 14px 24px; }
+    .animate-in { animation: fadeSlideIn 0.32s var(--ease-spring) both; }
 
-    /* Üst Tarih, Bugüne Dön & Saat Barı */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      flex-wrap: wrap;
+    /* Üst Tarih Stepper & Saat Barı */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .date-stepper {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .top-left-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .step-arrow {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: var(--surface-2); color: var(--text); font-size: 16px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .step-arrow:active { transform: scale(0.9); background: var(--surface-3); }
     .date-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-weight: 700;
-      font-size: 12.5px;
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      border: none; background: transparent; padding: 4px 9px;
+      font-weight: 800; font-size: 12.5px; color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
+    .top-right-group { display: flex; align-items: center; gap: 6px; }
     .today-jump-btn {
-      background: var(--navy);
-      color: #ffffff;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--navy); color: #fff; border: none; border-radius: 999px;
+      padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .clock-pill {
+      font-size: 11.5px; font-weight: 700; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
     }
 
-    /* Üst Özet Halkası ve Makrolar */
-    .summary-top {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      text-align: center;
-      margin-bottom: 14px;
+    /* Günlük Hero Özet */
+    .hero-grid { display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 15px; }
+    .ring-box { position: relative; width: 118px; height: 118px; margin: 0 auto; border-radius: 50%; transition: box-shadow 0.35s ease; }
+    .ring-box.goal-hit { box-shadow: 0 0 0 5px var(--kcal-bg), 0 8px 20px rgba(16, 185, 129, 0.25); }
+    .ring-svg { width: 118px; height: 118px; transform: rotate(-90deg); display: block; }
+    .ring-bg { fill: none; stroke: var(--surface-3); stroke-width: 10; }
+    .ring-fg {
+      fill: none; stroke: var(--kcal-bright); stroke-width: 10; stroke-linecap: round;
+      stroke-dasharray: 326.7; stroke-dashoffset: 326.7;
+      transition: stroke-dashoffset 0.65s var(--ease-spring), stroke 0.3s ease;
     }
-    .stat-num { font-size: 19.5px; font-weight: 800; color: var(--text); }
-    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .ring-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; pointer-events: none;
+    }
+    .ring-val { font-size: 19px; font-weight: 800; color: var(--kcal-color); line-height: 1.1; }
+    .ring-sub { font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .ring-consumed { font-size: 10.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
 
-    .ring-wrap {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      background: conic-gradient(var(--mint) var(--deg, 0deg), #e2e8f0 0deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto;
-    }
-    .ring-inner {
-      width: 94px;
-      height: 94px;
-      border-radius: 50%;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-    }
-    .ring-val { font-size: 18px; font-weight: 800; color: var(--mint); line-height: 1.1; }
-    .ring-sub { font-size: 11px; color: var(--muted); }
-
-    .macro-bars {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      text-align: center;
-    }
-    .m-bar-track {
-      height: 6px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-    .m-bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.25s ease; }
-    .m-val { font-size: 13px; font-weight: 700; }
-    .m-lbl { font-size: 11px; color: var(--muted); }
+    .macro-stack { display: flex; flex-direction: column; gap: 8px; }
+    .m-row-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; margin-bottom: 3px; }
+    .m-name { font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+    .m-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .m-nums { font-weight: 700; font-size: 11px; color: var(--muted); }
+    .m-track { height: 7px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+    .m-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.55s var(--ease-spring); }
 
     .alert-strip {
-      margin-top: 12px;
-      padding: 8px 11px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      margin-top: 13px; padding: 9px 12px; border-radius: 13px;
+      font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .alert-strip.warn { background: var(--amber-soft); color: #713f12; border: 1px solid rgba(234, 179, 8, 0.4); }
+    .alert-strip.warn { background: var(--amber-soft); color: #78350f; border: 1px solid rgba(245, 158, 11, 0.35); }
     .alert-strip.ok { background: var(--green-soft); color: #14532d; border: 1px solid rgba(22, 163, 74, 0.35); }
+    .alert-strip.err { background: var(--red-soft); color: #7f1d1d; border: 1px solid rgba(239, 68, 68, 0.35); }
     .alert-strip.exc { background: var(--indigo-soft); color: #3730a3; border: 1px solid rgba(79, 70, 229, 0.3); }
 
-    /* Gün İçi Hızlı Kontroller (İstisna Günü + Tartım + Çevrimdışı Kuyruk) */
-    .quick-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
+    /* 2x2 Hızlı Aksiyon Izgarası */
+    .quick-grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .action-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      padding: 9px 12px; font-size: 12px; font-weight: 700; color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: transform 0.14s var(--ease-spring), background 0.15s ease;
     }
-    .chip-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .chip-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-    .chip-btn.queue { background: var(--amber-soft); border-color: rgba(234, 179, 8, 0.5); color: #713f12; }
+    .action-tile:active { transform: scale(0.97); }
+    .action-tile.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .action-tile.queue-alert { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.55); color: #78350f; }
 
-    /* Öğün Kartları */
-    .meal-row-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    /* Öğün Kartları & Renk Kodlu Mini Makro Tablosu */
+    .meal-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
     }
-    .meal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .meal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .meal-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .meal-badge-icon {
+      width: 38px; height: 38px; border-radius: 13px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
     }
-    .meal-title { font-size: 16px; font-weight: 700; }
-    .meal-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .meal-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
+    .meal-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 
     .plus-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: var(--navy);
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(20, 34, 56, 0.2);
-      transition: transform 0.12s ease;
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff;
+      font-size: 21px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(20, 34, 56, 0.22);
+      transition: transform 0.16s var(--ease-spring);
     }
-    .plus-btn:active { transform: scale(0.92); }
+    .plus-btn:active { transform: scale(0.88) rotate(90deg); }
 
-    .item-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .item-row {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+    .item-list { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .food-item-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 10px 12px; }
+    .food-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .food-name-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    .food-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .portion-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
+    .icon-actions { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12.5px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
-    .item-name { font-size: 13.5px; font-weight: 700; }
-    .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .item-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .icon-btn:active { transform: scale(0.9); }
+    .icon-btn.del { color: #dc2626; background: #fff5f5; border-color: rgba(239, 68, 68, 0.25); }
 
-    /* Butonlar */
+    .mini-macro-table {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; text-align: center;
+    }
+    .mm-cell {
+      padding: 5px 4px; border-radius: 9px; border: 1px solid transparent;
+    }
+    .mm-cell.kcal { background: var(--kcal-bg); border-color: rgba(16, 185, 129, 0.24); }
+    .mm-cell.kcal .mm-val, .mm-cell.kcal .mm-lbl { color: var(--kcal-color); }
+
+    .mm-cell.pro { background: var(--pro-bg); border-color: rgba(244, 63, 94, 0.22); }
+    .mm-cell.pro .mm-val, .mm-cell.pro .mm-lbl { color: var(--pro-color); }
+
+    .mm-cell.carb { background: var(--carb-bg); border-color: rgba(14, 165, 233, 0.22); }
+    .mm-cell.carb .mm-val, .mm-cell.carb .mm-lbl { color: var(--carb-color); }
+
+    .mm-cell.fat { background: var(--fat-bg); border-color: rgba(245, 158, 11, 0.24); }
+    .mm-cell.fat .mm-val, .mm-cell.fat .mm-lbl { color: var(--fat-color); }
+
+    .mm-val { font-size: 12px; font-weight: 800; display: block; }
+    .mm-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; opacity: 0.85; }
+
+    .empty-meal-cta {
+      border: 1.5px dashed #cbd5e1; border-radius: 13px; padding: 11px;
+      text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);
+      cursor: pointer; background: var(--surface-2);
+    }
+
+    /* Genel Butonlar & Formlar */
     .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 9px 13px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 12px; padding: 9px 13px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s var(--ease-spring), opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.96); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-dark { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-    .btn-mint { background: var(--mint); color: #ffffff; border-color: var(--mint); font-weight: 700; }
-    .btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 9px; }
+    .btn-dark { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-mint { background: var(--kcal-bright); color: #fff; border-color: var(--kcal-bright); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 9px; }
     .btn-danger { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.35); color: #b91c1c; }
 
     .file-drop-btn {
-      width: 100%;
-      border: 1.5px dashed #94a3b8;
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      width: 100%; border: 1.5px dashed #94a3b8; background: var(--surface-2); color: var(--text);
+      border-radius: 14px; padding: 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .file-drop-btn:hover { border-color: var(--mint); background: var(--mint-soft); }
+    .shimmer-box {
+      height: 54px; border-radius: 13px; margin-top: 10px;
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%; animation: shimmer 1.3s infinite linear;
+    }
 
-    /* Dönem Seçici (7 / 30 / 90 gün) */
+    /* Rapor Grafikleri */
     .period-switch {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border: 1.5px solid var(--navy);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0 14px;
-      background: var(--surface);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1.5px solid var(--navy); border-radius: 999px;
+      overflow: hidden; margin: 10px 0 14px; background: var(--surface);
     }
     .period-btn {
-      border: none;
-      background: transparent;
-      color: var(--navy);
-      padding: 8px 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--navy);
+      padding: 7px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .period-btn.active { background: var(--navy); color: #ffffff; }
+    .period-btn.active { background: var(--navy); color: #fff; }
 
-    .donut-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin: 8px 0;
+    .cal-bar-chart {
+      position: relative; height: 155px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 8px 22px; display: flex; align-items: flex-end; gap: 4px; overflow: hidden;
     }
-    .donut {
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .target-line {
+      position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(5, 150, 105, 0.55);
+      pointer-events: none; font-size: 9px; font-weight: 700; color: var(--kcal-color); padding-left: 6px;
     }
+    .c-bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 6px; }
+    .c-bar-stick { width: 100%; max-width: 22px; border-radius: 6px 6px 2px 2px; transition: height 0.5s var(--ease-spring); }
+    .c-bar-lbl { position: absolute; bottom: -17px; font-size: 9px; font-weight: 600; color: var(--muted); }
+
+    .donut-area { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 6px 0; }
+    .donut { width: 168px; height: 168px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
     .donut-hole {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: var(--text);
-      font-size: 13px;
-      text-align: center;
+      width: 112px; height: 112px; border-radius: 50%; background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--pro-color); font-size: 13.5px; text-align: center; padding: 6px;
     }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 12px; font-weight: 700; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
 
     .avg-bars {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      align-items: end;
-      height: 145px;
-      padding: 12px 8px 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end;
+      height: 145px; padding: 12px 8px 6px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 14px;
     }
     .avg-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
-    .avg-rect { width: 32px; border-radius: 8px 8px 3px 3px; min-height: 4px; transition: height 0.25s ease; }
-    .avg-num { font-size: 11px; font-weight: 700; }
-    .avg-lbl { font-size: 11px; color: var(--muted); }
+    .avg-rect { width: 32px; border-radius: 8px 8px 3px 3px; min-height: 4px; }
+    .avg-num { font-size: 11px; font-weight: 800; }
+    .avg-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
 
     /* Takvim Pop-up */
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 10px;
+    .cal-summary-bar {
+      display: flex; justify-content: space-around; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 7px 8px;
+      margin-bottom: 10px; font-size: 11.5px; font-weight: 700;
     }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
     .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
     .cal-day {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 3px;
-      text-align: center;
-      cursor: pointer;
-      background: var(--surface-2);
-      min-height: 52px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
+      border: 1px solid var(--border); border-radius: 11px; padding: 6px 2px;
+      text-align: center; cursor: pointer; background: var(--surface-2); min-height: 50px;
+      display: flex; flex-direction: column; justify-content: center; gap: 2px;
     }
     .cal-day.empty { border-color: transparent; background: transparent; cursor: default; }
     .cal-day.c-green { background: var(--green-soft); border-color: rgba(22, 163, 74, 0.45); color: #14532d; }
-    .cal-day.c-yellow { background: var(--amber-soft); border-color: rgba(234, 179, 8, 0.55); color: #713f12; }
+    .cal-day.c-yellow { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.55); color: #78350f; }
     .cal-day.c-red { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.45); color: #7f1d1d; }
     .cal-day.c-exc { background: var(--indigo-soft); border-color: rgba(79, 70, 229, 0.4); color: #3730a3; }
-    .cal-d-num { font-size: 12.5px; font-weight: 800; }
+    .cal-d-num { font-size: 12px; font-weight: 800; }
     .cal-d-kcal { font-size: 10px; font-weight: 700; }
 
-    /* Yemek Ekleme Modları (5 Sekmeli Üst Şerit) */
-    .mode-strip {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin-bottom: 12px;
+    /* 3 Ana Segmentli Ekleme Modalı */
+    .seg-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .seg-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 13px; padding: 9px 6px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .mode-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 8px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      text-align: center;
+    .seg-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .sub-pills { display: flex; gap: 6px; margin-bottom: 12px; background: var(--surface-3); padding: 4px; border-radius: 12px; }
+    .sub-pill {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      padding: 6px 8px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
-    .mode-btn.active {
-      background: var(--mint-soft);
-      border-color: var(--mint);
-      color: #065f46;
-    }
+    .sub-pill.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
 
-    .portion-group {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .portion-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     .portion-btn {
-      padding: 7px 6px;
-      font-size: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
+      padding: 7px 6px; font-size: 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer;
     }
-    .portion-btn.selected { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .portion-btn.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .preset-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .preset-card {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 13px;
-      padding: 10px;
-      text-align: left;
-      cursor: pointer;
-    }
-    .preset-card:active { transform: scale(0.97); }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-card { border: 1px solid var(--border); background: var(--surface-2); border-radius: 13px; padding: 10px; text-align: left; cursor: pointer; }
 
-    /* Alt Menü (3 Sekme) */
+    /* Alt Navigasyon & Modallar */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-      padding-bottom: var(--safe-bottom);
-      z-index: 20;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border); display: flex; justify-content: center;
+      padding-bottom: var(--safe-bottom); z-index: 20;
     }
-    .bottom-nav-inner {
-      width: 100%;
-      max-width: 680px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px;
-      gap: 6px;
-    }
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .bottom-nav-inner { width: 100%; max-width: 680px; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px; gap: 6px; }
+    .nav-btn { background: transparent; border: none; color: var(--muted); padding: 8px 4px; border-radius: 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .nav-btn.active { color: var(--navy); background: var(--surface-3); }
 
-    /* Modal & Toast */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-      padding: 12px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 10px;
     }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 640px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      padding-bottom: calc(16px + var(--safe-bottom));
+      width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 12px 16px 18px; padding-bottom: calc(18px + var(--safe-bottom));
+      box-shadow: var(--shadow-float); animation: sheetSlideUp 0.28s var(--ease-spring) both;
     }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 10px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .modal-title { font-size: 16px; font-weight: 800; }
 
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin: 9px 0 4px; }
     input, textarea, select {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      font-family: inherit;
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 9px 11px; font-size: 13.5px; font-family: inherit;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .toast {
-      position: fixed;
-      bottom: calc(74px + var(--safe-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy);
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 14px;
-      display: none;
-      align-items: center;
-      gap: 12px;
-      z-index: 60;
-      font-size: 12.5px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+      position: fixed; bottom: calc(74px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff; padding: 10px 14px; border-radius: 14px;
+      display: none; align-items: center; gap: 12px; z-index: 60; font-size: 12.5px; box-shadow: var(--shadow-float);
     }
     .toast.show { display: flex; }
-
-    .notice {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 11px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-    .notice.err {
-      background: var(--red-soft);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #991b1b;
-    }
+    .notice { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .notice.err { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.35); color: #991b1b; }
     .hidden { display: none !important; }
-    img.preview-img {
-      width: 100%;
-      max-height: 175px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-top: 8px;
-    }
-    svg.weight-svg {
-      width: 100%;
-      height: 140px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      display: block;
-    }
+    img.preview-img { width: 100%; max-height: 170px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; }
+    svg.weight-svg { width: 100%; height: 145px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; display: block; }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- ÜST TARİH & BUGÜNE DÖN BAR -->
     <div class="top-bar">
-      <div class="top-left-group">
+      <div class="date-stepper">
+        <button class="step-arrow" onclick="App.stepActiveDate(-1)" title="Önceki Gün">‹</button>
         <button class="date-pill" onclick="App.openCalendarModal()">
           <span>📅</span>
           <span id="selectedDatePill">Bugün</span>
           <span style="font-size:10px;color:var(--muted)">▼</span>
         </button>
-        <button id="jumpTodayBtn" class="today-jump-btn hidden" onclick="App.jumpToToday()">Bugüne Dön</button>
+        <button class="step-arrow" onclick="App.stepActiveDate(1)" title="Sonraki Gün">›</button>
       </div>
-      <span id="istanbulClock">TR: --:--:--</span>
+      <div class="top-right-group">
+        <button id="jumpTodayBtn" class="today-jump-btn hidden" onclick="App.jumpToToday()">Bugüne Dön</button>
+        <span class="clock-pill" id="istanbulClock">TR --:--</span>
+      </div>
     </div>
 
     <!-- SEKME 1: GÜNLÜK -->
     <div id="tab-daily">
-      <section class="card">
-        <div class="summary-top">
-          <div>
-            <div class="stat-num" id="consumedKcal">~0</div>
-            <div class="stat-lbl">Tüketilen</div>
-          </div>
-          <div>
-            <div class="ring-wrap" id="kcalRing">
-              <div class="ring-inner">
-                <div class="ring-val" id="remainingKcal">~1100</div>
-                <div class="ring-sub">kcal kalan</div>
-              </div>
+      <section class="card animate-in">
+        <div class="hero-grid">
+          <div class="ring-box" id="kcalRingBox">
+            <svg class="ring-svg" viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-fg" id="kcalRingFg" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-val" id="remainingKcal">~1100</div>
+              <div class="ring-sub">kcal kalan</div>
+              <div class="ring-consumed" id="consumedKcal">~0 alındı</div>
             </div>
-            <div class="stat-lbl" style="margin-top:5px;" id="targetBandLabel">Hedef: 1000–1200</div>
           </div>
-          <div>
-            <div class="stat-num" id="mealCountStat">0 / 2</div>
-            <div class="stat-lbl">Öğün</div>
+
+          <div class="macro-stack">
+            <div>
+              <div class="m-row-head">
+                <span class="m-name" style="color:var(--pro-color)"><i class="m-dot" style="background:var(--pro-color)"></i>Protein</span>
+                <span class="m-nums" id="valPro">~0 / 80g</span>
+              </div>
+              <div class="m-track"><div class="m-fill" id="barPro" style="background:var(--pro-color)"></div></div>
+            </div>
+            <div>
+              <div class="m-row-head">
+                <span class="m-name" style="color:var(--carb-color)"><i class="m-dot" style="background:var(--carb-color)"></i>Karbonhidrat</span>
+                <span class="m-nums" id="valCarb">~0 / 115g</span>
+              </div>
+              <div class="m-track"><div class="m-fill" id="barCarb" style="background:var(--carb-color)"></div></div>
+            </div>
+            <div>
+              <div class="m-row-head">
+                <span class="m-name" style="color:var(--fat-color)"><i class="m-dot" style="background:var(--fat-color)"></i>Yağ</span>
+                <span class="m-nums" id="valFat">~0 / 40g</span>
+              </div>
+              <div class="m-track"><div class="m-fill" id="barFat" style="background:var(--fat-color)"></div></div>
+            </div>
+            <div>
+              <div class="m-row-head">
+                <span class="m-name" style="color:var(--fiber-color)"><i class="m-dot" style="background:var(--fiber-color)"></i>Lif</span>
+                <span class="m-nums" id="valFiber">~0 / 22g</span>
+              </div>
+              <div class="m-track"><div class="m-fill" id="barFiber" style="background:var(--fiber-color)"></div></div>
+            </div>
           </div>
         </div>
-
-        <div class="macro-bars">
-          <div>
-            <div class="m-bar-track"><div class="m-bar-fill" id="barPro" style="background:var(--pink)"></div></div>
-            <div class="m-val" id="valPro">~0 g</div>
-            <div class="m-lbl" id="lblProTarget">Proteinler</div>
-          </div>
-          <div>
-            <div class="m-bar-track"><div class="m-bar-fill" id="barFat" style="background:var(--yellow)"></div></div>
-            <div class="m-val" id="valFat">~0 g</div>
-            <div class="m-lbl">Yağlar</div>
-          </div>
-          <div>
-            <div class="m-bar-track"><div class="m-bar-fill" id="barCarb" style="background:var(--sky)"></div></div>
-            <div class="m-val" id="valCarb">~0 g</div>
-            <div class="m-lbl">Karbonhidratlar</div>
-          </div>
-          <div>
-            <div class="m-bar-track"><div class="m-bar-fill" id="barFiber" style="background:var(--brown)"></div></div>
-            <div class="m-val" id="valFiber">~0 g</div>
-            <div class="m-lbl">Lifler</div>
-          </div>
-        </div>
-
         <div id="dailyStatusBanner" class="alert-strip hidden"></div>
       </section>
 
-      <!-- HIZLI GÜN KONTROLLERİ -->
-      <div class="quick-strip">
-        <button id="exceptionToggleBtn" class="chip-btn" onclick="App.toggleExceptionDay()">🛡️ İstisna Günü: Kapalı</button>
-        <button id="snackToggleBtn" class="chip-btn" onclick="App.toggleSnackSlot()">＋ Ara Öğün Slotu</button>
-        <button class="chip-btn" onclick="App.openWeightModal()">⚖️ <span id="todayWeightChip">Tartım Gir</span></button>
-        <button id="offlineQueueChip" class="chip-btn queue hidden" onclick="App.processOfflineQueue()">⏳ Bekleyen Fotoğraf (0)</button>
+      <div class="quick-grid-2x2 animate-in">
+        <button class="action-tile" onclick="App.openWeightModal()">
+          <span>⚖️ Tartım</span><span id="todayWeightChip" style="color:var(--kcal-color)">Gir</span>
+        </button>
+        <button id="snackToggleBtn" class="action-tile" onclick="App.toggleSnackSlot()">
+          <span>🍎 Ara Öğün</span><span id="snackStatusText">Kapalı</span>
+        </button>
+        <button id="exceptionToggleBtn" class="action-tile" onclick="App.toggleExceptionDay()">
+          <span>🛡️ İstisna Günü</span><span id="excStatusText">Kapalı</span>
+        </button>
+        <button id="fourthTileBtn" class="action-tile" onclick="App.handleFourthTileClick()">
+          <span id="fourthTileLabel">🧹 Günü Sıfırla</span><span id="fourthTileBadge" style="color:var(--muted)">Boşalt</span>
+        </button>
       </div>
 
-      <!-- ÖĞÜN 1 -->
-      <section class="meal-row-card">
+      <section class="meal-card animate-in">
         <div class="meal-header">
-          <div>
-            <div class="meal-title">Öğün 1</div>
-            <div class="meal-sub" id="meal1Sub">~0 kcal • 0g P</div>
+          <div class="meal-title-wrap">
+            <div class="meal-badge-icon" style="background:#fef3c7;color:#b45309;">☀️</div>
+            <div><div class="meal-title">Öğün 1</div><div class="meal-sub" id="meal1Sub"></div></div>
           </div>
-          <button class="plus-btn" onclick="App.openAddMealModal(1)" title="Öğün 1'e ekle">+</button>
+          <button class="plus-btn" onclick="App.openAddMealModal(1)">+</button>
         </div>
         <div class="item-list" id="meal1Items"></div>
       </section>
 
-      <!-- ÖĞÜN 2 -->
-      <section class="meal-row-card">
+      <section class="meal-card animate-in">
         <div class="meal-header">
-          <div>
-            <div class="meal-title">Öğün 2</div>
-            <div class="meal-sub" id="meal2Sub">~0 kcal • 0g P</div>
+          <div class="meal-title-wrap">
+            <div class="meal-badge-icon" style="background:#e0e7ff;color:#3730a3;">🌙</div>
+            <div><div class="meal-title">Öğün 2</div><div class="meal-sub" id="meal2Sub"></div></div>
           </div>
-          <button class="plus-btn" onclick="App.openAddMealModal(2)" title="Öğün 2'ye ekle">+</button>
+          <button class="plus-btn" onclick="App.openAddMealModal(2)">+</button>
         </div>
         <div class="item-list" id="meal2Items"></div>
       </section>
 
-      <!-- ARA ÖĞÜN (İSTEĞE BAĞLI 3. SLOT) -->
-      <section id="meal3Card" class="meal-row-card hidden">
+      <section id="meal3Card" class="meal-card animate-in hidden">
         <div class="meal-header">
-          <div>
-            <div class="meal-title">Ara Öğün</div>
-            <div class="meal-sub" id="meal3Sub">~0 kcal • 0g P</div>
+          <div class="meal-title-wrap">
+            <div class="meal-badge-icon" style="background:#d1fae5;color:#047857;">⚡</div>
+            <div><div class="meal-title">Ara Öğün</div><div class="meal-sub" id="meal3Sub"></div></div>
           </div>
-          <button class="plus-btn" onclick="App.openAddMealModal(3)" title="Ara Öğüne ekle">+</button>
+          <button class="plus-btn" onclick="App.openAddMealModal(3)">+</button>
         </div>
         <div class="item-list" id="meal3Items"></div>
       </section>
@@ -690,67 +514,66 @@
 
     <!-- SEKME 2: HAFTALIK / RAPOR -->
     <div id="tab-report" class="hidden">
-      <section class="card">
-        <div style="font-size:16px;font-weight:800;">Makro dağılımı (%)</div>
+      <section class="card animate-in">
+        <div style="font-size:16px;font-weight:800;">Günlük Kalori Trendi</div>
+        <div class="period-switch" id="calTrendPeriodSwitch">
+          <button type="button" class="period-btn active" data-days="7" onclick="App.setReportPeriod('calTrend', 7)">7 gün</button>
+          <button type="button" class="period-btn" data-days="30" onclick="App.setReportPeriod('calTrend', 30)">30 gün</button>
+          <button type="button" class="period-btn" data-days="90" onclick="App.setReportPeriod('calTrend', 90)">90 gün</button>
+        </div>
+        <div id="calTrendChartMount"></div>
+      </section>
+
+      <section class="card animate-in">
+        <div style="font-size:16px;font-weight:800;">Kalori Bazlı Makro Dağılımı (%)</div>
         <div class="period-switch" id="donutPeriodSwitch">
           <button type="button" class="period-btn active" data-days="7" onclick="App.setReportPeriod('donut', 7)">7 gün</button>
           <button type="button" class="period-btn" data-days="30" onclick="App.setReportPeriod('donut', 30)">30 gün</button>
           <button type="button" class="period-btn" data-days="90" onclick="App.setReportPeriod('donut', 90)">90 gün</button>
         </div>
         <div class="donut-area">
-          <div class="donut" id="macroDonut">
-            <div class="donut-hole" id="donutCenterLabel">0% P</div>
-          </div>
-          <div style="font-size:13px;font-weight:700;color:var(--muted);">Benim tüketimim (Aktif günler)</div>
-          <div class="legend">
-            <span><i class="dot" style="background:var(--yellow)"></i>yağlar</span>
-            <span><i class="dot" style="background:var(--pink)"></i>proteinler</span>
-            <span><i class="dot" style="background:var(--sky)"></i>karbonhidratlar</span>
-            <span><i class="dot" style="background:var(--brown)"></i>lifler</span>
-          </div>
+          <div class="donut" id="macroDonut"><div class="donut-hole" id="donutCenterLabel">0% P</div></div>
+          <div class="legend" id="donutLegend"></div>
         </div>
       </section>
 
-      <section class="card">
-        <div style="font-size:16px;font-weight:800;">Ortalama makro besinler (g)</div>
+      <section class="card animate-in">
+        <div style="font-size:16px;font-weight:800;">Ortalama Makro Besinler (g)</div>
         <div class="period-switch" id="avgPeriodSwitch">
           <button type="button" class="period-btn active" data-days="7" onclick="App.setReportPeriod('avg', 7)">7 gün</button>
           <button type="button" class="period-btn" data-days="30" onclick="App.setReportPeriod('avg', 30)">30 gün</button>
           <button type="button" class="period-btn" data-days="90" onclick="App.setReportPeriod('avg', 90)">90 gün</button>
         </div>
-        <div class="stat-lbl" id="avgKcalSummary" style="margin-bottom:8px;text-align:center;"></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center;" id="avgKcalSummary"></div>
         <div class="avg-bars" id="avgMacroBars"></div>
       </section>
 
-      <section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <section class="card animate-in">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
           <div style="font-size:16px;font-weight:800;">Kilo Değişimi (kg)</div>
-          <button class="btn btn-sm btn-mint" onclick="App.openWeightModal()">+ Tartım Ekle</button>
+          <button class="btn btn-sm btn-mint" onclick="App.openWeightModal()">+ Tartım</button>
         </div>
-        <div class="stat-lbl" id="weightSummaryText" style="margin-bottom:8px;">Henüz tartım kaydı yok.</div>
+        <div class="period-switch" id="weightPeriodSwitch" style="grid-template-columns: repeat(4, 1fr);">
+          <button type="button" class="period-btn active" data-days="30" onclick="App.setWeightRange(30)">30G</button>
+          <button type="button" class="period-btn" data-days="90" onclick="App.setWeightRange(90)">90G</button>
+          <button type="button" class="period-btn" data-days="365" onclick="App.setWeightRange(365)">1Y</button>
+          <button type="button" class="period-btn" data-days="0" onclick="App.setWeightRange(0)">Tümü</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="weightSummaryText">Henüz tartım kaydı yok.</div>
         <div id="weightChartMount"></div>
       </section>
     </div>
 
     <!-- SEKME 3: AYARLAR -->
     <div id="tab-settings" class="hidden">
-      <section class="card">
-        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Beslenme & Gün Dönüm Hedefleri</div>
+      <section class="card animate-in">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Beslenme &amp; Gün Dönüm Hedefleri</div>
         <div class="grid-3">
-          <div>
-            <label for="cfgMinKcal">Min Kalori</label>
-            <input id="cfgMinKcal" type="number" step="10" />
-          </div>
-          <div>
-            <label for="cfgMaxKcal">Max Kalori</label>
-            <input id="cfgMaxKcal" type="number" step="10" />
-          </div>
-          <div>
-            <label for="cfgMinPro">Min Protein (g)</label>
-            <input id="cfgMinPro" type="number" step="1" />
-          </div>
+          <div><label for="cfgMinKcal">Min Kalori</label><input id="cfgMinKcal" type="number" step="10" /></div>
+          <div><label for="cfgMaxKcal">Max Kalori</label><input id="cfgMaxKcal" type="number" step="10" /></div>
+          <div><label for="cfgMinPro">Min Protein (g)</label><input id="cfgMinPro" type="number" step="1" /></div>
         </div>
-        <label for="cfgDayCutoff">Gün Dönüm Saati (Türkiye Saati — Gece Vardiyası / Geç Uyku İçin)</label>
+        <label for="cfgDayCutoff">Gün Dönüm Saati (Türkiye Saati — Geç Uyku İçin)</label>
         <select id="cfgDayCutoff">
           <option value="0">00:00 (Standart Gece Yarısı)</option>
           <option value="1">01:00</option>
@@ -761,33 +584,34 @@
         <button class="btn btn-dark" style="width:100%;margin-top:12px;" onclick="App.saveGoalsSettings()">✓ Hedefleri Kaydet</button>
       </section>
 
-      <section class="card">
-        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Gemini API Anahtarı</div>
-        <div class="stat-lbl">Anahtar yalnızca cihazda tutulur ve güvenli HTTP başlığı ile gönderilir.</div>
+      <section class="card animate-in">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Gemini API &amp; Model Ayarları</div>
+        <div style="font-size:12px;color:var(--muted);">Birincil model yanıt vermezse otomatik yedek modele geçilir.</div>
         <label for="apiKeyInput">Gemini API Key</label>
         <input id="apiKeyInput" type="password" placeholder="AIza..." />
-        <button class="btn btn-mint" style="width:100%;margin-top:12px;" onclick="App.saveApiKey()">✓ API Anahtarını Kaydet</button>
+        <div class="grid-2">
+          <div><label for="cfgPrimaryModel">Birincil Model</label><input id="cfgPrimaryModel" type="text" /></div>
+          <div><label for="cfgFallbackModel">Yedek Model</label><input id="cfgFallbackModel" type="text" /></div>
+        </div>
+        <button class="btn btn-mint" style="width:100%;margin-top:12px;" onclick="App.saveApiSettings()">✓ API ve Model Ayarlarını Kaydet</button>
       </section>
 
-      <section class="card">
-        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Yedekleme & Veri Yönetimi</div>
-        <div class="stat-lbl" style="margin-bottom:10px;">
-          Telefon değişimi veya önbellek temizliğine karşı tüm günlerini ve tariflerini JSON yedeği olarak saklayabilirsin.
-        </div>
-        <div class="grid-2">
-          <button class="btn btn-dark" onclick="App.exportBackup()">⬇ Yedek İndir</button>
-          <button class="btn" onclick="document.getElementById('importFileInput').click()">⬆ Yedek Yükle</button>
+      <section class="card animate-in">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Yedekleme &amp; Veri Yönetimi</div>
+        <div class="grid-3">
+          <button class="btn btn-dark" onclick="App.exportBackup()">⬇ İndir</button>
+          <button class="btn" onclick="App.copyBackupToClipboard()">📋 Kopyala</button>
+          <button class="btn" onclick="document.getElementById('importFileInput').click()">⬆ Yükle</button>
         </div>
         <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" onchange="App.importBackup(event)" />
         <div class="grid-2" style="margin-top:8px;">
           <button class="btn" onclick="App.loadSampleDay()">📋 Örnek Gün Yükle</button>
-          <button class="btn btn-danger" onclick="App.clearMealDataOnly()">🗑 Verileri Temizle</button>
+          <button class="btn btn-danger" onclick="App.clearMealDataOnly()">🗑 Tüm Verileri Sil</button>
         </div>
       </section>
     </div>
   </div>
 
-  <!-- ALT MENÜ (3 SEKME) -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button class="nav-btn active" data-tab="daily" onclick="App.switchTab('daily')">Günlük</button>
@@ -796,15 +620,15 @@
     </div>
   </nav>
 
-  <!-- UNDO TOAST -->
   <div class="toast" id="undoToast">
     <span id="undoText">Kayıt silindi</span>
     <button class="btn btn-sm btn-mint" onclick="App.undoDelete()">↶ Geri Al</button>
   </div>
 
-  <!-- AY TAKVİMİ POP-UP MODALI -->
+  <!-- AY TAKVİMİ MODALI -->
   <div class="modal-backdrop" id="calendarModal" onclick="App.onBackdropClick(event, 'calendarModal')">
     <div class="modal" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <div class="modal-title" id="calMonthTitle">Ay Takvimi</div>
         <div style="display:flex;gap:6px;">
@@ -813,195 +637,174 @@
           <button class="btn btn-sm" onclick="App.closeModal('calendarModal')">✕</button>
         </div>
       </div>
-      <div class="stat-lbl" style="margin-bottom:8px;">
-        <span style="color:var(--green);font-weight:700;">● Yeşil:</span> Hedefte &amp; Yeterli Protein &nbsp;
-        <span style="color:#ca8a04;font-weight:700;">● Sarı:</span> Sınır / Düşük Protein &nbsp;
-        <span style="color:var(--red);font-weight:700;">● Kırmızı:</span> Hedef Dışı &nbsp;
-        <span style="color:var(--indigo);font-weight:700;">● Mor:</span> İstisna
-      </div>
+      <div class="cal-summary-bar" id="calMonthSummary"></div>
       <div id="popupCalendarMount"></div>
     </div>
   </div>
 
-  <!-- YEMEK EKLEME MODALI (5 MOD: FOTOĞRAF / AKILLI EKLE / MANUEL / HIZLI & TARİF / DAHA ÖNCE) -->
+  <!-- YEMEK EKLEME MODALI -->
   <div class="modal-backdrop" id="addFoodModal" onclick="App.onBackdropClick(event, 'addFoodModal', true)">
     <div class="modal" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <div class="modal-title" id="addModalTitle">Öğün 1 — Yemek Ekle</div>
         <button class="btn btn-sm" onclick="App.closeModal('addFoodModal')">✕</button>
       </div>
 
-      <div class="mode-strip">
-        <button type="button" class="mode-btn active" id="modeBtn-photo" onclick="App.setAddMode('photo')">
-          <span>📷</span><span>Fotoğraf</span>
-        </button>
-        <button type="button" class="mode-btn" id="modeBtn-smart" onclick="App.setAddMode('smart')">
-          <span>✨</span><span>Akıllı</span>
-        </button>
-        <button type="button" class="mode-btn" id="modeBtn-manual" onclick="App.setAddMode('manual')">
-          <span>✍️</span><span>Manuel</span>
-        </button>
-        <button type="button" class="mode-btn" id="modeBtn-presets" onclick="App.setAddMode('presets')">
-          <span>⚡</span><span>Hızlı/Tarif</span>
-        </button>
-        <button type="button" class="mode-btn" id="modeBtn-history" onclick="App.setAddMode('history')">
-          <span>🕘</span><span>Daha Önce</span>
-        </button>
+      <div class="seg-strip">
+        <button type="button" class="seg-btn active" id="segBtn-ai" onclick="App.setMainSegment('ai')">📷 Görsel / AI</button>
+        <button type="button" class="seg-btn" id="segBtn-manual" onclick="App.setMainSegment('manual')">✍️ Hızlı / Manuel</button>
+        <button type="button" class="seg-btn" id="segBtn-saved" onclick="App.setMainSegment('saved')">🕘 Kayıtlı / Tarif</button>
       </div>
 
-      <!-- MOD 1: FOTOĞRAF -->
-      <div id="modePane-photo">
-        <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="App.onPhotoSelected(event)" />
-        <button type="button" class="file-drop-btn" onclick="document.getElementById('photoInput').click()">
-          <span>📎</span>
-          <span id="fileBtnLabel">Dosya Ekle (Kamera veya Galeri)</span>
-        </button>
-        <img id="photoPreview" class="preview-img hidden" alt="Önizleme" />
-
-        <label for="menuHintInput">Liste veya Porsiyon Notu (Opsiyonel)</label>
-        <input id="menuHintInput" type="text" placeholder="Örn: Tek ürün besin tablosu veya yemekhane listesi..." />
-
-        <div class="grid-2" style="margin-top:12px;">
-          <button id="analyzePhotoBtn" class="btn btn-mint" onclick="App.runPhotoAnalysis()">🔍 Analiz Et</button>
-          <button id="queueOfflineBtn" class="btn" onclick="App.savePhotoToOfflineQueue()">⏳ Çevrimdışı Kuyruğa Al</button>
+      <!-- SEGMENT 1: GÖRSEL / AI -->
+      <div id="segPane-ai">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" id="subAi-photo" onclick="App.setSubTab('ai', 'photo')">Fotoğraf Analizi</button>
+          <button type="button" class="sub-pill" id="subAi-smart" onclick="App.setSubTab('ai', 'smart')">Akıllı Metin</button>
         </div>
-        <div id="photoNotice" class="notice hidden"></div>
-        <div id="photoDraftList"></div>
-        <button class="btn btn-dark hidden" id="commitPhotoBtn" style="width:100%;margin-top:12px;" onclick="App.commitPhotoDraft()">✓ Seçilenleri Öğüne Ekle</button>
+
+        <div id="aiPane-photo">
+          <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="App.onPhotoSelected(event)" />
+          <button type="button" class="file-drop-btn" onclick="document.getElementById('photoInput').click()">
+            <span>📎</span><span id="fileBtnLabel">Dosya Ekle (Kamera veya Galeri)</span>
+          </button>
+          <img id="photoPreview" class="preview-img hidden" alt="Önizleme" />
+          <label for="menuHintInput">Liste veya Porsiyon Notu (Opsiyonel)</label>
+          <input id="menuHintInput" type="text" placeholder="Örn: Tek ürün besin tablosu veya yemekhane listesi..." />
+          <div class="grid-2" style="margin-top:12px;">
+            <button id="analyzePhotoBtn" class="btn btn-mint" onclick="App.runPhotoAnalysis()">🔍 Analiz Et</button>
+            <button id="queueOfflineBtn" class="btn" onclick="App.savePhotoToOfflineQueue()">⏳ Kuyruğa Al</button>
+          </div>
+          <div id="photoShimmer" class="shimmer-box hidden"></div>
+          <div id="photoNotice" class="notice hidden"></div>
+          <div id="photoDraftList"></div>
+          <button class="btn btn-dark hidden" id="commitPhotoBtn" style="width:100%;margin-top:12px;" onclick="App.commitPhotoDraft()">✓ Seçilenleri Öğüne Ekle</button>
+        </div>
+
+        <div id="aiPane-smart" class="hidden">
+          <label for="smartCommandInput">Ne yediğini ve miktar/gramajını yaz</label>
+          <textarea id="smartCommandInput" rows="3" placeholder="Örn: 200g pişmiş tavuk göğsü ve 150g süzme yoğurt"></textarea>
+          <button id="smartAddBtn" class="btn btn-mint" style="width:100%;margin-top:10px;" onclick="App.runSmartAdd()">✨ Hesapla ve Ekle</button>
+          <div id="smartNotice" class="notice hidden"></div>
+        </div>
       </div>
 
-      <!-- MOD 2: AKILLI EKLE -->
-      <div id="modePane-smart" class="hidden">
-        <label for="smartCommandInput">Ne yediğini ve miktar/gramajını yaz (çiğ/pişmiş belirtebilirsin)</label>
-        <textarea id="smartCommandInput" rows="3" placeholder="Örn: 200g pişmiş tavuk göğsü ve 150g süzme yoğurt"></textarea>
-        <button id="smartAddBtn" class="btn btn-mint" style="width:100%;margin-top:10px;" onclick="App.runSmartAdd()">✨ Hesapla ve Ekle</button>
-        <div id="smartNotice" class="notice hidden"></div>
-      </div>
-
-      <!-- MOD 3: BOŞ MANUEL FORM -->
-      <div id="modePane-manual" class="hidden">
-        <label for="manName">Yiyecek Adı</label>
-        <input id="manName" type="text" placeholder="Örn: Protein Bar" />
-        <div class="grid-2">
-          <div>
-            <label for="manGrams">Miktar / Gramaj (g/ml)</label>
-            <input id="manGrams" type="number" step="0.1" placeholder="50" />
-          </div>
-          <div>
-            <label for="manKcal">Kalori (kcal)</label>
-            <input id="manKcal" type="number" step="0.1" placeholder="195.5" />
-          </div>
+      <!-- SEGMENT 2: HIZLI / MANUEL -->
+      <div id="segPane-manual" class="hidden">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" id="subMan-label100" onclick="App.setSubTab('manual', 'label100')">100g Etiket</button>
+          <button type="button" class="sub-pill" id="subMan-form" onclick="App.setSubTab('manual', 'form')">Manuel Form</button>
+          <button type="button" class="sub-pill" id="subMan-presets" onclick="App.setSubTab('manual', 'presets')">Tek Dokunuş</button>
         </div>
-        <div class="grid-3">
-          <div>
-            <label for="manPro">Protein (g)</label>
-            <input id="manPro" type="number" step="0.1" placeholder="20.2" />
-          </div>
-          <div>
-            <label for="manFat">Yağ (g)</label>
-            <input id="manFat" type="number" step="0.1" placeholder="6.4" />
-          </div>
-          <div>
-            <label for="manCarb">Karb. (g)</label>
-            <input id="manCarb" type="number" step="0.1" placeholder="14.1" />
-          </div>
-        </div>
-        <label for="manFiber">Lif (g)</label>
-        <input id="manFiber" type="number" step="0.1" placeholder="3.2" />
-        <button class="btn btn-mint" style="width:100%;margin-top:12px;" onclick="App.saveManualFood()">✓ Öğüne Ekle</button>
-      </div>
 
-      <!-- MOD 4: HIZLI KALEMLER & KAYITLI TARİFLER -->
-      <div id="modePane-presets" class="hidden">
-        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Tek Dokunuş Hızlı Kalemler</div>
-        <div class="preset-grid" id="quickPresetsGrid"></div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;">
-          <div style="font-weight:700;font-size:13px;">Kayıtlı Tarifler (Çok Porsiyonlu)</div>
-          <button class="btn btn-sm btn-dark" onclick="App.toggleNewRecipeForm()">+ Yeni Tarif</button>
-        </div>
-        <div id="newRecipeForm" class="card hidden" style="padding:12px;margin-bottom:10px;">
-          <label style="margin-top:0;">Tarif Adı (Örn: Tavuk Sote Tencere)</label>
-          <input id="recName" type="text" />
+        <div id="manPane-label100">
           <div class="grid-2">
-            <div>
-              <label>Toplam Porsiyon Sayısı</label>
-              <input id="recServings" type="number" step="1" value="4" />
-            </div>
-            <div>
-              <label>Toplam Kalori (Tüm Tencere)</label>
-              <input id="recKcal" type="number" step="0.1" />
-            </div>
+            <div><label for="lblName">Ürün Adı</label><input id="lblName" type="text" placeholder="Örn: Yulaf Ezmesi" /></div>
+            <div><label for="lblEatenGrams">Yenen Gramaj (g)</label><input id="lblEatenGrams" type="number" step="0.1" value="40" oninput="App.updateLabel100Preview()" /></div>
+          </div>
+          <div class="grid-2">
+            <div><label for="lblKcal100">100g Kalori (kcal)</label><input id="lblKcal100" type="number" step="0.1" oninput="App.updateLabel100Preview()" /></div>
+            <div><label for="lblPro100">100g Protein (g)</label><input id="lblPro100" type="number" step="0.1" oninput="App.updateLabel100Preview()" /></div>
           </div>
           <div class="grid-3">
-            <div><label>Top. Protein</label><input id="recPro" type="number" step="0.1" /></div>
-            <div><label>Top. Yağ</label><input id="recFat" type="number" step="0.1" /></div>
-            <div><label>Top. Karb.</label><input id="recCarb" type="number" step="0.1" /></div>
+            <div><label for="lblCarb100">100g Karb. (g)</label><input id="lblCarb100" type="number" step="0.1" oninput="App.updateLabel100Preview()" /></div>
+            <div><label for="lblFat100">100g Yağ (g)</label><input id="lblFat100" type="number" step="0.1" oninput="App.updateLabel100Preview()" /></div>
+            <div><label for="lblFiber100">100g Lif (g)</label><input id="lblFiber100" type="number" step="0.1" oninput="App.updateLabel100Preview()" /></div>
           </div>
-          <button class="btn btn-mint" style="width:100%;margin-top:10px;" onclick="App.saveRecipe()">✓ Tarifi Kaydet</button>
+          <div class="notice" id="lbl100Preview" style="font-weight:700;color:var(--text);">40g için: ~0 kcal</div>
+          <button class="btn btn-mint" style="width:100%;margin-top:10px;" onclick="App.saveLabel100Food()">✓ Hesaplanan Gramajı Ekle</button>
         </div>
-        <div id="recipesList"></div>
+
+        <div id="manPane-form" class="hidden">
+          <label for="manName">Yiyecek Adı</label>
+          <input id="manName" type="text" placeholder="Örn: Protein Bar" />
+          <div class="grid-2">
+            <div><label for="manGrams">Miktar / Gramaj (g/ml)</label><input id="manGrams" type="number" step="0.1" /></div>
+            <div><label for="manKcal">Kalori (kcal)</label><input id="manKcal" type="number" step="0.1" /></div>
+          </div>
+          <div class="grid-3">
+            <div><label for="manPro">Protein (g)</label><input id="manPro" type="number" step="0.1" /></div>
+            <div><label for="manCarb">Karb. (g)</label><input id="manCarb" type="number" step="0.1" /></div>
+            <div><label for="manFat">Yağ (g)</label><input id="manFat" type="number" step="0.1" /></div>
+          </div>
+          <label for="manFiber">Lif (g)</label>
+          <input id="manFiber" type="number" step="0.1" />
+          <button class="btn btn-mint" style="width:100%;margin-top:12px;" onclick="App.saveManualFood()">✓ Öğüne Ekle</button>
+        </div>
+
+        <div id="manPane-presets" class="hidden">
+          <div class="preset-grid" id="quickPresetsGrid"></div>
+        </div>
       </div>
 
-      <!-- MOD 5: DAHA ÖNCE EKLENENLER (ARAMA DESTEKLİ) -->
-      <div id="modePane-history" class="hidden">
-        <input id="recentSearchInput" type="text" placeholder="Geçmiş yemeklerde ara..." oninput="App.renderRecentFoods()" style="margin-bottom:8px;" />
-        <div id="recentFoodsList"></div>
+      <!-- SEGMENT 3: KAYITLI / TARİF -->
+      <div id="segPane-saved" class="hidden">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" id="subSav-history" onclick="App.setSubTab('saved', 'history')">Daha Önce Eklenenler</button>
+          <button type="button" class="sub-pill" id="subSav-recipes" onclick="App.setSubTab('saved', 'recipes')">Kayıtlı Tarifler</button>
+        </div>
+
+        <div id="savPane-history">
+          <input id="recentSearchInput" type="text" placeholder="Geçmiş yemeklerde ara..." oninput="App.onRecentSearchInput()" style="margin-bottom:8px;" />
+          <div id="recentFoodsList"></div>
+        </div>
+
+        <div id="savPane-recipes" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;color:var(--muted);">Tencere yemeklerini porsiyonlara böl</span>
+            <button class="btn btn-sm btn-dark" onclick="App.toggleNewRecipeForm()">+ Yeni Tarif</button>
+          </div>
+          <div id="newRecipeForm" class="card hidden" style="padding:12px;margin-bottom:10px;">
+            <label style="margin-top:0;">Tarif Adı</label>
+            <input id="recName" type="text" />
+            <div class="grid-2">
+              <div><label>Toplam Porsiyon</label><input id="recServings" type="number" step="1" value="4" /></div>
+              <div><label>Toplam Kalori</label><input id="recKcal" type="number" step="0.1" /></div>
+            </div>
+            <div class="grid-2">
+              <div><label>Top. Protein (g)</label><input id="recPro" type="number" step="0.1" /></div>
+              <div><label>Top. Karb. (g)</label><input id="recCarb" type="number" step="0.1" /></div>
+            </div>
+            <div class="grid-2">
+              <div><label>Top. Yağ (g)</label><input id="recFat" type="number" step="0.1" /></div>
+              <div><label>Top. Lif (g)</label><input id="recFiber" type="number" step="0.1" /></div>
+            </div>
+            <button class="btn btn-mint" style="width:100%;margin-top:10px;" onclick="App.saveRecipe()">✓ Tarifi Kaydet</button>
+          </div>
+          <div id="recipesList"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- DÜZENLEME & GRAMAJ ÖLÇEKLEME MODALI -->
+  <!-- DÜZENLEME MODALI -->
   <div class="modal-backdrop" id="editFoodModal" onclick="App.onBackdropClick(event, 'editFoodModal', true)">
     <div class="modal" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <div class="modal-title">Öğün Kalemini Düzenle</div>
         <button class="btn btn-sm" onclick="App.closeModal('editFoodModal')">✕</button>
       </div>
-
       <label for="editName">Yiyecek Adı</label>
       <input id="editName" type="text" />
-
       <div class="grid-2">
-        <div>
-          <label for="editGrams">Gramaj (Değişince makrolar orantılanır)</label>
-          <input id="editGrams" type="number" step="0.1" oninput="App.onEditGramsChanged()" />
-        </div>
+        <div><label for="editGrams">Gramaj (Makrolar orantılanır)</label><input id="editGrams" type="number" step="0.1" oninput="App.onEditGramsChanged()" /></div>
         <div>
           <label for="editSlotSelect">Öğün Konumu</label>
-          <select id="editSlotSelect">
-            <option value="1">Öğün 1</option>
-            <option value="2">Öğün 2</option>
-            <option value="3">Ara Öğün</option>
-          </select>
+          <select id="editSlotSelect"><option value="1">Öğün 1</option><option value="2">Öğün 2</option><option value="3">Ara Öğün</option></select>
         </div>
       </div>
-
       <div class="grid-2">
-        <div>
-          <label for="editKcal">Kalori (kcal)</label>
-          <input id="editKcal" type="number" step="0.1" />
-        </div>
-        <div>
-          <label for="editPro">Protein (g)</label>
-          <input id="editPro" type="number" step="0.1" />
-        </div>
+        <div><label for="editKcal">Kalori (kcal)</label><input id="editKcal" type="number" step="0.1" /></div>
+        <div><label for="editPro">Protein (g)</label><input id="editPro" type="number" step="0.1" /></div>
       </div>
-
       <div class="grid-2">
-        <div>
-          <label for="editFat">Yağ (g)</label>
-          <input id="editFat" type="number" step="0.1" />
-        </div>
-        <div>
-          <label for="editCarb">Karbonhidrat (g)</label>
-          <input id="editCarb" type="number" step="0.1" />
-        </div>
+        <div><label for="editCarb">Karbonhidrat (g)</label><input id="editCarb" type="number" step="0.1" /></div>
+        <div><label for="editFat">Yağ (g)</label><input id="editFat" type="number" step="0.1" /></div>
       </div>
-
       <label for="editFiber">Lif (g)</label>
       <input id="editFiber" type="number" step="0.1" />
-
       <div style="display:flex;gap:8px;margin-top:14px;">
         <button class="btn btn-mint" style="flex:1" onclick="App.saveEditedItem()">✓ Kaydet</button>
         <button class="btn" onclick="App.moveItemToYesterday()">↶ Düne Aktar</button>
@@ -1009,9 +812,10 @@
     </div>
   </div>
 
-  <!-- KİLO / TARTIM MODALI -->
+  <!-- TARTIM MODALI -->
   <div class="modal-backdrop" id="weightModal" onclick="App.onBackdropClick(event, 'weightModal')">
     <div class="modal" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <div class="modal-title">Günlük Tartım Kaydı</div>
         <button class="btn btn-sm" onclick="App.closeModal('weightModal')">✕</button>
@@ -1023,13 +827,19 @@
   </div>
 
   <script>
-    /* =========================================================================
-       1. CONFIG & CONSTANTS
-       ========================================================================= */
-    const MASTER_KEY = "makro_takip_master_v5";
-    const LEGACY_KEYS = ["makro_takip_v4", "makro_takip_v3", "makro_takip_v2", "makro_takip_v1"];
-    const IDB_NAME = "MakroTakipDB";
-    const IDB_STORE = "kv_store";
+    const MASTER_KEY = "makro_takip_master_v7";
+    const LEGACY_KEYS = ["makro_takip_master_v6", "makro_takip_master_v5", "makro_takip_v4", "makro_takip_v3", "makro_takip_v2", "makro_takip_v1"];
+    const IDB_NAME = "MakroTakipDB_v7";
+    const IDB_STORE_STATE = "state_store";
+    const IDB_STORE_MEDIA = "media_queue";
+    const MAX_CATALOG_ITEMS = 250;
+
+    const SAMPLE_SIGNATURES = new Set([
+      "Kemiksiz Klasik Soslu Tavuk",
+      "Mercimek Çorbası",
+      "Kalem Makarna",
+      "Düz Naneli Yoğurtlu Haydari"
+    ]);
 
     const PORTION_MAP = {
       tam: { label: "Tam", mult: 1.0 },
@@ -1047,109 +857,111 @@
       { id: "p_whey", name: "Whey Protein (1 Ölçek)", grams: 30, kcal: 118.4, protein: 24.0, fat: 1.5, carb: 2.1, fiber: 0.2 }
     ];
 
-    /* =========================================================================
-       2. TIMEZONE & FORMATTING UTILITIES (Europe/Istanbul + Cutoff Support)
-       ========================================================================= */
     const TimeUtil = {
       getEffectiveDateKey(cutoffHour = 0, now = new Date()) {
         const shifted = new Date(now.getTime() - Number(cutoffHour || 0) * 3600 * 1000);
         const parts = new Intl.DateTimeFormat("en-CA", {
-          timeZone: "Europe/Istanbul",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit"
+          timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
         }).formatToParts(shifted);
         return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
       },
-      getIstanbulTimeStr(now = new Date()) {
-        return new Intl.DateTimeFormat("tr-TR", {
-          timeZone: "Europe/Istanbul",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        }).format(now);
+      getIstanbulShortClock(now = new Date()) {
+        return new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }).format(now);
+      },
+      formatShortTurkishDate(dateKey) {
+        const [y, m, d] = dateKey.split("-").map(Number);
+        return new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", day: "numeric", month: "short" }).format(new Date(Date.UTC(y, m - 1, d)));
       },
       shiftDateKey(dateKey, deltaDays) {
         const [y, m, d] = dateKey.split("-").map(Number);
-        const utc = Date.UTC(y, m - 1, d + deltaDays);
-        const dt = new Date(utc);
+        const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
         return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
       },
       toTitleCaseTR(str = "") {
-        return String(str)
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean)
-          .map(w => w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1).toLocaleLowerCase("tr-TR"))
-          .join(" ");
+        return String(str).trim().split(/\s+/).filter(Boolean)
+          .map(w => w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1).toLocaleLowerCase("tr-TR")).join(" ");
       },
-      round1(v) {
-        return Math.round(Number(v || 0) * 10) / 10;
-      },
-      fmt(v) {
-        const n = TimeUtil.round1(v);
-        return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
-      },
-      uid() {
-        return "id_" + Math.random().toString(36).slice(2, 10);
-      },
+      round1(v) { return Math.round(Number(v || 0) * 10) / 10; },
+      fmt(v) { const n = TimeUtil.round1(v); return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ","); },
+      uid() { return "id_" + Math.random().toString(36).slice(2, 10); },
       escapeHtml(str = "") {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
     };
 
-    /* =========================================================================
-       3. STORAGE, INDEXEDDB MIRROR & MIGRATION ENGINE
-       ========================================================================= */
     const StorageEngine = {
       defaultState() {
         const todayKey = TimeUtil.getEffectiveDateKey(0);
         return {
-          schemaVersion: 5,
-          apiKey: "",
+          schemaVersion: 7, updatedAt: Date.now(), apiKey: "",
+          models: { primary: "gemini-2.5-flash", fallback: "gemini-2.0-flash" },
           goals: { minKcal: 1000, maxKcal: 1200, minProtein: 80, dayCutoffHour: 0 },
-          activeDateKey: todayKey,
-          showSnackSlot: false,
-          donutDays: 7,
-          avgDays: 7,
-          calYear: Number(todayKey.slice(0, 4)),
-          calMonth: Number(todayKey.slice(5, 7)) - 1,
-          days: {},
-          weights: {},
-          recipes: [],
-          offlineQueue: []
+          activeDateKey: todayKey, showSnackSlot: false,
+          calTrendDays: 7, donutDays: 7, avgDays: 7, weightRangeDays: 30,
+          calYear: Number(todayKey.slice(0, 4)), calMonth: Number(todayKey.slice(5, 7)) - 1,
+          days: {}, weights: {}, recipes: [], foodCatalog: {}
         };
+      },
+      rebuildCatalog(daysObj) {
+        const cat = {};
+        const sortedKeys = Object.keys(daysObj || {}).sort();
+        sortedKeys.forEach(k => {
+          const d = daysObj[k];
+          [1, 2, 3].forEach(slot => {
+            (d.meals?.[slot] || []).forEach(it => {
+              if (it.isSample) return;
+              const cleanName = TimeUtil.toTitleCaseTR(it.name || "");
+              if (cleanName) {
+                delete cat[cleanName];
+                cat[cleanName] = { ...it, name: cleanName };
+              }
+            });
+          });
+        });
+        const keys = Object.keys(cat);
+        if (keys.length > MAX_CATALOG_ITEMS) {
+          keys.slice(0, keys.length - MAX_CATALOG_ITEMS).forEach(k => delete cat[k]);
+        }
+        return cat;
+      },
+      isAutoSeededSampleDay(dayObj) {
+        const m1 = dayObj?.meals?.[1] || [];
+        const m2 = dayObj?.meals?.[2] || [];
+        const m3 = dayObj?.meals?.[3] || [];
+        if (m2.length !== 0 || m3.length !== 0 || m1.length !== 4) return false;
+        return m1.every(it => SAMPLE_SIGNATURES.has(TimeUtil.toTitleCaseTR(it.name || "")));
       },
       migrate(rawObj) {
         const base = StorageEngine.defaultState();
         if (!rawObj || typeof rawObj !== "object") return base;
         const merged = {
-          ...base,
-          ...rawObj,
-          schemaVersion: 5,
+          ...base, ...rawObj, schemaVersion: 7,
+          updatedAt: Number(rawObj.updatedAt || Date.now()),
+          models: { ...base.models, ...(rawObj.models || {}) },
           goals: { ...base.goals, ...(rawObj.goals || {}) },
-          days: rawObj.days || {},
-          weights: rawObj.weights || {},
-          recipes: Array.isArray(rawObj.recipes) ? rawObj.recipes : [],
-          offlineQueue: Array.isArray(rawObj.offlineQueue) ? rawObj.offlineQueue : []
+          days: rawObj.days || {}, weights: rawObj.weights || {},
+          recipes: Array.isArray(rawObj.recipes) ? rawObj.recipes.map(r => ({
+            ...r, name: TimeUtil.toTitleCaseTR(r.name || "Tarif"), totalFiber: TimeUtil.round1(r.totalFiber || 0)
+          })) : []
         };
-        Object.values(merged.days).forEach(d => {
+        delete merged.offlineQueue;
+
+        Object.keys(merged.days).forEach(dk => {
+          const d = merged.days[dk];
           if (!d.meals) d.meals = { 1: [], 2: [], 3: [] };
-          if (!d.meals[1]) d.meals[1] = [];
-          if (!d.meals[2]) d.meals[2] = [];
-          if (!d.meals[3]) d.meals[3] = [];
-          [1, 2, 3].forEach(slot => {
-            d.meals[slot] = d.meals[slot].map(it => ({
-              ...it,
-              name: TimeUtil.toTitleCaseTR(it.name || "Yemek"),
-              fiber: TimeUtil.round1(it.fiber || 0)
-            }));
-          });
+          if (StorageEngine.isAutoSeededSampleDay(d)) {
+            d.meals = { 1: [], 2: [], 3: [] };
+          } else {
+            [1, 2, 3].forEach(slot => {
+              d.meals[slot] = (d.meals[slot] || []).map(it => ({
+                ...it, name: TimeUtil.toTitleCaseTR(it.name || "Yemek"), fiber: TimeUtil.round1(it.fiber || 0)
+              }));
+            });
+          }
         });
+
+        merged.activeDateKey = TimeUtil.getEffectiveDateKey(merged.goals.dayCutoffHour || 0);
+        merged.foodCatalog = StorageEngine.rebuildCatalog(merged.days);
         return merged;
       },
       loadSync() {
@@ -1168,10 +980,9 @@
         return StorageEngine.defaultState();
       },
       save(stateObj) {
-        try {
-          localStorage.setItem(MASTER_KEY, JSON.stringify(stateObj));
-        } catch {}
-        StorageEngine.saveToIDB(stateObj).catch(() => {});
+        stateObj.updatedAt = Date.now();
+        try { localStorage.setItem(MASTER_KEY, JSON.stringify(stateObj)); } catch {}
+        StorageEngine.saveStateIDB(stateObj).catch(() => {});
       },
       openIDB() {
         return new Promise((resolve, reject) => {
@@ -1179,41 +990,68 @@
           const req = indexedDB.open(IDB_NAME, 1);
           req.onupgradeneeded = () => {
             const db = req.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+            if (!db.objectStoreNames.contains(IDB_STORE_STATE)) db.createObjectStore(IDB_STORE_STATE);
+            if (!db.objectStoreNames.contains(IDB_STORE_MEDIA)) db.createObjectStore(IDB_STORE_MEDIA, { keyPath: "id" });
           };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         });
       },
-      async saveToIDB(data) {
+      async saveStateIDB(data) {
         const db = await StorageEngine.openIDB();
         return new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, "readwrite");
-          tx.objectStore(IDB_STORE).put(data, MASTER_KEY);
+          const tx = db.transaction(IDB_STORE_STATE, "readwrite");
+          tx.objectStore(IDB_STORE_STATE).put(data, MASTER_KEY);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
       },
-      async hydrateFromIDBIfEmpty(currentState) {
+      async loadNewerFromIDB(localState) {
         try {
           const db = await StorageEngine.openIDB();
           const idbData = await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, "readonly");
-            const req = tx.objectStore(IDB_STORE).get(MASTER_KEY);
+            const tx = db.transaction(IDB_STORE_STATE, "readonly");
+            const req = tx.objectStore(IDB_STORE_STATE).get(MASTER_KEY);
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
           });
-          if (idbData && Object.keys(currentState.days || {}).length === 0 && Object.keys(idbData.days || {}).length > 0) {
+          if (idbData && Number(idbData.updatedAt || 0) > Number(localState.updatedAt || 0)) {
             return StorageEngine.migrate(idbData);
           }
         } catch {}
         return null;
+      },
+      async enqueueMedia(job) {
+        const db = await StorageEngine.openIDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE_MEDIA, "readwrite");
+          tx.objectStore(IDB_STORE_MEDIA).put(job);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async getAllMediaJobs() {
+        try {
+          const db = await StorageEngine.openIDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE_MEDIA, "readonly");
+            const req = tx.objectStore(IDB_STORE_MEDIA).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+        } catch { return []; }
+      },
+      async removeMediaJob(id) {
+        const db = await StorageEngine.openIDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE_MEDIA, "readwrite");
+          tx.objectStore(IDB_STORE_MEDIA).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
       }
     };
 
-    /* =========================================================================
-       4. IMAGE COMPRESSION & GEMINI VISION / TEXT ENGINE
-       ========================================================================= */
     const GeminiEngine = {
       compressImageFile(file, maxDim = 1024, quality = 0.75) {
         return new Promise((resolve, reject) => {
@@ -1223,19 +1061,12 @@
             img.onload = () => {
               let { width, height } = img;
               if (width > maxDim || height > maxDim) {
-                if (width > height) {
-                  height = Math.round((height * maxDim) / width);
-                  width = maxDim;
-                } else {
-                  width = Math.round((width * maxDim) / height);
-                  height = maxDim;
-                }
+                if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+                else { width = Math.round((width * maxDim) / height); height = maxDim; }
               }
               const canvas = document.createElement("canvas");
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, width, height);
+              canvas.width = width; canvas.height = height;
+              canvas.getContext("2d").drawImage(img, 0, 0, width, height);
               resolve(canvas.toDataURL("image/jpeg", quality));
             };
             img.onerror = reject;
@@ -1245,86 +1076,55 @@
           reader.readAsDataURL(file);
         });
       },
-      async callGemini(apiKey, parts) {
+      async requestWithModel(apiKey, modelName, parts) {
         const resp = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json" } })
           }
         );
         const data = await resp.json();
-        if (!resp.ok) {
-          throw new Error(`API Hatası (${resp.status}): ${data?.error?.message || "İstek başarısız"}`);
-        }
+        if (!resp.ok) throw new Error(`API Hatası (${resp.status} - ${modelName}): ${data?.error?.message || "İstek başarısız"}`);
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const match = text.match(/\{[\s\S]*\}/);
         if (!match) throw new Error("Model yanıtı JSON olarak ayrıştırılamadı.");
         return JSON.parse(match[0]);
       },
-      async analyzeImage(apiKey, base64DataUrl, hintText, goals) {
+      async callGeminiResilient(apiKey, models, parts) {
+        const primary = (models?.primary || "gemini-2.5-flash").trim();
+        const fallback = (models?.fallback || "gemini-2.0-flash").trim();
+        try { return await GeminiEngine.requestWithModel(apiKey, primary, parts); }
+        catch (err) {
+          if (fallback && fallback !== primary) return await GeminiEngine.requestWithModel(apiKey, fallback, parts);
+          throw err;
+        }
+      },
+      async analyzeImage(apiKey, models, base64DataUrl, hintText, goals) {
         const base64Clean = base64DataUrl.split(",")[1];
         const prompt = `Sen bir beslenme ve makro analiz motorusun. Kullanıcının hedefi günlük ${goals.minKcal}-${goals.maxKcal} kcal ve minimum ${goals.minProtein}g proteindir.
 Ek not / liste: "${hintText || "Belirtilmedi"}".
 KURALLAR:
-1) Görselde tek bir ürünün besin değeri tablosu veya paketi varsa bunu TEK ürün olarak TEK kartta döndür; 100g ve 1 porsiyon sütunlarını iki ayrı ürün gibi bölme.
-2) Yemekhane tepsisi/listesi varsa tepsideki yemekleri listeyle eşleştir; listede olmayan yemeklerde görsel porsiyondan tahmin üret.
-3) Geniş aralık verme; tek bir net ondalıklı/küsüratlı ortalama değer döndür.
-4) Yemek adlarında her kelimenin ilk harfi büyük olsun.
-5) baseGrams alanına baz aldığın gramajı (ör. 100 veya 180) mutlaka yaz.
+1) Görselde tek bir ürünün besin tablosu/paketi varsa bunu TEK ürün olarak TEK kartta döndür; 100g ve 1 porsiyon sütunlarını iki ayrı ürün gibi bölme.
+2) Enerji satırında kJ ve kcal yan yanaysa küçük olan kcal değerini al, kJ değerini alma.
+3) Yemekhane tepsisi/listesi varsa tepsideki yemekleri listeyle eşleştir; listede olmayanlarda görsel porsiyondan tahmin üret.
+4) Geniş aralık verme; tek bir net küsüratlı ortalama değer döndür. Her kelimenin ilk harfi büyük olsun. baseGrams alanına baz gramajı yaz.
 JSON ŞEMASI:
-{
-  "summary": "kısa özet",
-  "items": [
-    {
-      "name": "Ürün veya Yemek Adı",
-      "baseGrams": 100,
-      "fullKcal": 383.0,
-      "fullProtein": 7.9,
-      "fullFat": 2.1,
-      "fullCarb": 83.0,
-      "fullFiber": 1.9,
-      "defaultPortion": "tam"
-    }
-  ]
-}`;
-        return GeminiEngine.callGemini(apiKey, [
-          { text: prompt },
-          { inlineData: { mimeType: "image/jpeg", data: base64Clean } }
+{"summary":"kısa özet","items":[{"name":"Ürün Adı","baseGrams":100,"fullKcal":383.0,"fullProtein":7.9,"fullFat":2.1,"fullCarb":83.0,"fullFiber":1.9,"defaultPortion":"tam"}]}`;
+        return GeminiEngine.callGeminiResilient(apiKey, models, [
+          { text: prompt }, { inlineData: { mimeType: "image/jpeg", data: base64Clean } }
         ]);
       },
-      async parseCommand(apiKey, commandText) {
+      async parseCommand(apiKey, models, commandText) {
         const prompt = `Kullanıcının verdiği şu yiyecek ve miktar/gramaj komutunu analiz et: "${commandText}".
-Doğrudan belirtilen yiyecek adlarına ve miktar/gramaj bilgisine (çiğ/pişmiş farkı varsa dikkate alarak) göre tek bir net küsüratlı ortalama değer döndür (geniş aralık verme). Her kelimenin ilk harfi büyük olsun.
+Doğrudan belirtilen yiyecek adlarına ve miktar/gramaj bilgisine (çiğ/pişmiş farkı varsa dikkate alarak) göre tek bir net küsüratlı ortalama değer döndür. Her kelimenin ilk harfi büyük olsun.
 JSON ŞEMASI:
-{
-  "items": [
-    {
-      "name": "Yiyecek Adı",
-      "grams": 200,
-      "portionLabel": "200g",
-      "kcal": 332.0,
-      "protein": 62.4,
-      "fat": 7.2,
-      "carb": 0.0,
-      "fiber": 0.0
-    }
-  ]
-}`;
-        return GeminiEngine.callGemini(apiKey, [{ text: prompt }]);
+{"items":[{"name":"Yiyecek Adı","grams":200,"portionLabel":"200g","kcal":332.0,"protein":62.4,"fat":7.2,"carb":0.0,"fiber":0.0}]}`;
+        return GeminiEngine.callGeminiResilient(apiKey, models, [{ text: prompt }]);
       }
     };
 
-    /* =========================================================================
-       5. MACRO & DAY EVALUATION ENGINE
-       ========================================================================= */
     const MacroEngine = {
       sumItems(items = []) {
         return items.reduce((acc, it) => {
@@ -1350,6 +1150,15 @@ JSON ŞEMASI:
         const mainMealCount = ((dayObj?.meals?.[1]?.length || 0) > 0 ? 1 : 0) + ((dayObj?.meals?.[2]?.length || 0) > 0 ? 1 : 0);
         return { m1, m2, m3, total, mainMealCount };
       },
+      getDynamicMacroTargets(goals) {
+        const midKcal = (Number(goals.minKcal) + Number(goals.maxKcal)) / 2;
+        const proTarget = Number(goals.minProtein || 80);
+        const fatTarget = TimeUtil.round1((midKcal * 0.30) / 9);
+        const remKcal = Math.max(120, midKcal - proTarget * 4 - fatTarget * 9);
+        const carbTarget = TimeUtil.round1(remKcal / 4);
+        const fiberTarget = TimeUtil.round1(Math.max(18, (midKcal / 1000) * 20));
+        return { proTarget, fatTarget, carbTarget, fiberTarget };
+      },
       evaluateDayStatus(dateKey, dayObj, todayKey, goals) {
         if (!dayObj) return { calClass: "", text: "" };
         if (dayObj.isException) return { calClass: "c-exc", bannerClass: "exc", text: "İstisna Günü (Ortalamalara dahil edilmez)" };
@@ -1359,9 +1168,8 @@ JSON ŞEMASI:
         const isTodayIncomplete = dateKey === todayKey && mainMealCount < 2 && total.kcal < goals.minKcal;
         if (isTodayIncomplete) {
           return {
-            calClass: "c-yellow",
-            bannerClass: "warn",
-            text: `Gün devam ediyor (${mainMealCount}/2 ana öğün) — Kalan ~${TimeUtil.fmt(Math.max(0, goals.minKcal - total.kcal))}–${TimeUtil.fmt(Math.max(0, goals.maxKcal - total.kcal))} kcal`
+            calClass: "c-yellow", bannerClass: "warn",
+            text: `Gün devam ediyor (${mainMealCount}/2 ana öğün) — Hedef kalan ~${TimeUtil.fmt(Math.max(0, goals.minKcal - total.kcal))}–${TimeUtil.fmt(Math.max(0, goals.maxKcal - total.kcal))} kcal`
           };
         }
 
@@ -1370,95 +1178,103 @@ JSON ŞEMASI:
         const proteinOk = total.protein >= goals.minProtein;
 
         if (inCalBand && proteinOk) {
-          return { calClass: "c-green", bannerClass: "ok", text: `Hedef Bandında (${TimeUtil.fmt(total.kcal)} kcal • ${TimeUtil.fmt(total.protein)}g Protein)` };
+          return { calClass: "c-green", bannerClass: "ok", isHit: true, text: `Hedef Bandında (${TimeUtil.fmt(total.kcal)} kcal • ${TimeUtil.fmt(total.protein)}g Protein)` };
         }
         if (inCalBand && !proteinOk) {
-          return {
-            calClass: "c-yellow",
-            bannerClass: "warn",
-            text: `Kalori hedefte ama protein düşük (${TimeUtil.fmt(total.protein)}g / ${goals.minProtein}g hedef)`
-          };
+          return { calClass: "c-yellow", bannerClass: "warn", text: `Kalori hedefte ama protein düşük (${TimeUtil.fmt(total.protein)}g / ${goals.minProtein}g hedef)` };
         }
         if (nearCalBand) {
-          return {
-            calClass: "c-yellow",
-            bannerClass: "warn",
-            text: `Sınır Bandında (${TimeUtil.fmt(total.kcal)} kcal • ${TimeUtil.fmt(total.protein)}g Protein)`
-          };
+          return { calClass: "c-yellow", bannerClass: "warn", text: `Sınır Bandında (${TimeUtil.fmt(total.kcal)} kcal • ${TimeUtil.fmt(total.protein)}g Protein)` };
         }
         return {
-          calClass: "c-red",
-          bannerClass: "warn",
-          text: total.kcal > goals.maxKcal
-            ? `Hedef Üstü (+${TimeUtil.fmt(total.kcal - goals.maxKcal)} kcal)`
-            : `Hedef Altı (${TimeUtil.fmt(total.kcal)} kcal)`
+          calClass: "c-red", bannerClass: "err",
+          text: total.kcal > goals.maxKcal ? `Hedef Üstü (+${TimeUtil.fmt(total.kcal - goals.maxKcal)} kcal)` : `Hedef Altı (${TimeUtil.fmt(total.kcal)} kcal)`
         };
       }
     };
 
-    /* =========================================================================
-       6. MAIN APPLICATION CONTROLLER
-       ========================================================================= */
     const App = {
       state: StorageEngine.loadSync(),
       activeMealSlot: 1,
-      addMode: "photo",
+      mainSegment: "ai",
+      subTabs: { ai: "photo", manual: "label100", saved: "history" },
       photoBase64: null,
       photoDraft: [],
+      offlineQueueCount: 0,
       editingRef: null,
       editBaseSnapshot: null,
       lastDeleted: null,
       undoTimer: null,
+      searchDebounceTimer: null,
       isBusy: false,
 
       async init() {
-        const recovered = await StorageEngine.hydrateFromIDBIfEmpty(this.state);
-        if (recovered) {
-          this.state = recovered;
-          StorageEngine.save(this.state);
-        }
+        const newerState = await StorageEngine.loadNewerFromIDB(this.state);
+        if (newerState) { this.state = newerState; }
+        const todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
+        this.state.activeDateKey = todayKey;
+        await this.refreshQueueCount();
         this.ensureActiveDay();
-        this.bindHistoryBackHandler();
+        StorageEngine.save(this.state);
+        this.bindPopState();
         this.renderPresets();
         this.renderAll();
-
         setInterval(() => {
-          const todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
-          document.getElementById("istanbulClock").textContent = `TR: ${TimeUtil.getIstanbulTimeStr()} • ${todayKey}`;
-        }, 1000);
+          document.getElementById("istanbulClock").textContent = `TR ${TimeUtil.getIstanbulShortClock()}`;
+        }, 5000);
+      },
+
+      async refreshQueueCount() {
+        const jobs = await StorageEngine.getAllMediaJobs();
+        this.offlineQueueCount = jobs.length;
       },
 
       ensureActiveDay() {
         const todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
         if (!this.state.days[todayKey]) {
           this.state.days[todayKey] = { dateKey: todayKey, isException: false, meals: { 1: [], 2: [], 3: [] } };
-          this.state.activeDateKey = todayKey;
-          StorageEngine.save(this.state);
         }
-        if (!this.state.activeDateKey || !this.state.days[this.state.activeDateKey]) {
+        if (!this.state.activeDateKey) {
           this.state.activeDateKey = todayKey;
+        }
+        if (!this.state.days[this.state.activeDateKey]) {
+          this.state.days[this.state.activeDateKey] = { dateKey: this.state.activeDateKey, isException: false, meals: { 1: [], 2: [], 3: [] } };
         }
         return { todayKey, activeKey: this.state.activeDateKey };
       },
 
-      bindHistoryBackHandler() {
+      recordInCatalog(item) {
+        if (item.isSample) return;
+        const cleanName = TimeUtil.toTitleCaseTR(item.name || "");
+        if (!cleanName) return;
+        delete this.state.foodCatalog[cleanName];
+        this.state.foodCatalog[cleanName] = { ...item, name: cleanName };
+        const keys = Object.keys(this.state.foodCatalog);
+        if (keys.length > MAX_CATALOG_ITEMS) {
+          keys.slice(0, keys.length - MAX_CATALOG_ITEMS).forEach(k => delete this.state.foodCatalog[k]);
+        }
+      },
+
+      bindPopState() {
         window.addEventListener("popstate", () => {
-          const openModals = ["calendarModal", "addFoodModal", "editFoodModal", "weightModal"].filter(id =>
-            document.getElementById(id).classList.contains("open")
-          );
-          if (openModals.length > 0) {
-            openModals.forEach(id => document.getElementById(id).classList.remove("open"));
-          }
+          ["calendarModal", "addFoodModal", "editFoodModal", "weightModal"].forEach(id => {
+            document.getElementById(id).classList.remove("open");
+          });
         });
       },
 
       openModal(id) {
         document.getElementById(id).classList.add("open");
-        try { history.pushState({ modal: id }, ""); } catch {}
+        if (!history.state || history.state.modal !== id) {
+          try { history.pushState({ modal: id }, ""); } catch {}
+        }
       },
 
       closeModal(id) {
         document.getElementById(id).classList.remove("open");
+        if (history.state && history.state.modal === id) {
+          try { history.back(); } catch {}
+        }
       },
 
       onBackdropClick(event, id, confirmDirty = false) {
@@ -1480,18 +1296,28 @@ JSON ŞEMASI:
         if (tabName === "settings") this.syncSettingsInputs();
       },
 
+      stepActiveDate(deltaDays) {
+        const { activeKey } = this.ensureActiveDay();
+        const nextKey = TimeUtil.shiftDateKey(activeKey, deltaDays);
+        if (!this.state.days[nextKey]) {
+          this.state.days[nextKey] = { dateKey: nextKey, isException: false, meals: { 1: [], 2: [], 3: [] } };
+        }
+        this.state.activeDateKey = nextKey;
+        StorageEngine.save(this.state);
+        this.renderAll();
+      },
+
       jumpToToday() {
         const todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
-        this.ensureActiveDay();
         this.state.activeDateKey = todayKey;
+        this.ensureActiveDay();
         StorageEngine.save(this.state);
         this.renderAll();
       },
 
       toggleExceptionDay() {
         const { activeKey } = this.ensureActiveDay();
-        const dayObj = this.state.days[activeKey];
-        dayObj.isException = !dayObj.isException;
+        this.state.days[activeKey].isException = !this.state.days[activeKey].isException;
         StorageEngine.save(this.state);
         this.renderAll();
       },
@@ -1502,40 +1328,75 @@ JSON ŞEMASI:
         this.renderAll();
       },
 
+      handleFourthTileClick() {
+        if (this.offlineQueueCount > 0) {
+          this.processOfflineQueue();
+          return;
+        }
+        const { activeKey } = this.ensureActiveDay();
+        const dayObj = this.state.days[activeKey];
+        const count = (dayObj.meals[1]?.length || 0) + (dayObj.meals[2]?.length || 0) + (dayObj.meals[3]?.length || 0);
+        if (count === 0) {
+          this.showUndoToast("Bu günde silinecek öğün kaydı yok");
+          return;
+        }
+        const snapshot = JSON.parse(JSON.stringify(dayObj.meals));
+        this.lastDeleted = { type: "dayClear", dayKey: activeKey, mealsSnapshot: snapshot };
+        dayObj.meals = { 1: [], 2: [], 3: [] };
+        StorageEngine.save(this.state);
+        this.renderAll();
+        this.showUndoToast(`${TimeUtil.formatShortTurkishDate(activeKey)} öğünleri sıfırlandı`);
+      },
+
+      formatMealSubHtml(summary) {
+        return `<span style="color:var(--kcal-color);font-weight:800;">~${TimeUtil.fmt(summary.kcal)} kcal</span> • ` +
+               `<span style="color:var(--pro-color);font-weight:700;">${TimeUtil.fmt(summary.protein)}g P</span> • ` +
+               `<span style="color:var(--carb-color);font-weight:700;">${TimeUtil.fmt(summary.carb)}g KH</span> • ` +
+               `<span style="color:var(--fat-color);font-weight:700;">${TimeUtil.fmt(summary.fat)}g Y</span>`;
+      },
+
       renderAll() {
         const { todayKey, activeKey } = this.ensureActiveDay();
         const dayObj = this.state.days[activeKey];
         const goals = this.state.goals;
-        const { m1, m2, m3, total, mainMealCount } = MacroEngine.getDayTotals(dayObj);
+        const targets = MacroEngine.getDynamicMacroTargets(goals);
+        const { m1, m2, m3, total } = MacroEngine.getDayTotals(dayObj);
 
-        document.getElementById("istanbulClock").textContent = `TR: ${TimeUtil.getIstanbulTimeStr()} • ${todayKey}`;
+        document.getElementById("istanbulClock").textContent = `TR ${TimeUtil.getIstanbulShortClock()}`;
         document.getElementById("selectedDatePill").textContent =
-          activeKey === todayKey ? `Bugün (${activeKey})` : activeKey;
+          activeKey === todayKey
+            ? `Bugün, ${TimeUtil.formatShortTurkishDate(activeKey)}`
+            : `${TimeUtil.formatShortTurkishDate(activeKey)} (${activeKey.slice(0, 4)})`;
         document.getElementById("jumpTodayBtn").classList.toggle("hidden", activeKey === todayKey);
 
         const midTarget = (goals.minKcal + goals.maxKcal) / 2;
         const rem = TimeUtil.round1(midTarget - total.kcal);
-        document.getElementById("consumedKcal").textContent = `~${TimeUtil.fmt(total.kcal)}`;
         document.getElementById("remainingKcal").textContent = `~${TimeUtil.fmt(Math.max(0, rem))}`;
-        document.getElementById("mealCountStat").textContent = `${mainMealCount} / 2`;
-        document.getElementById("targetBandLabel").textContent =
-          total.kcal > goals.maxKcal ? `+${TimeUtil.fmt(total.kcal - goals.maxKcal)} üstü` : `Hedef: ${goals.minKcal}–${goals.maxKcal}`;
+        document.getElementById("consumedKcal").textContent = `~${TimeUtil.fmt(total.kcal)} alındı`;
 
-        const ringPct = Math.min(100, Math.max(0, (total.kcal / Math.max(1, goals.maxKcal)) * 100));
-        document.getElementById("kcalRing").style.setProperty("--deg", `${Math.round(ringPct * 3.6)}deg`);
+        const ringPct = Math.min(1, Math.max(0, total.kcal / Math.max(1, goals.maxKcal)));
+        const ringFg = document.getElementById("kcalRingFg");
+        ringFg.style.strokeDashoffset = String(TimeUtil.round1(326.7 * (1 - ringPct)));
+        ringFg.style.stroke = total.kcal > goals.maxKcal ? "var(--red)" : "var(--kcal-bright)";
 
-        document.getElementById("valPro").textContent = `~${TimeUtil.fmt(total.protein)} g`;
-        document.getElementById("lblProTarget").textContent = `Protein (${goals.minProtein}g)`;
-        document.getElementById("valFat").textContent = `~${TimeUtil.fmt(total.fat)} g`;
-        document.getElementById("valCarb").textContent = `~${TimeUtil.fmt(total.carb)} g`;
-        document.getElementById("valFiber").textContent = `~${TimeUtil.fmt(total.fiber)} g`;
+        const remPro = Math.max(0, TimeUtil.round1(targets.proTarget - total.protein));
+        const remCarb = Math.max(0, TimeUtil.round1(targets.carbTarget - total.carb));
+        const remFat = Math.max(0, TimeUtil.round1(targets.fatTarget - total.fat));
+        const remFiber = Math.max(0, TimeUtil.round1(targets.fiberTarget - total.fiber));
 
-        document.getElementById("barPro").style.width = `${Math.min(100, (total.protein / Math.max(1, goals.minProtein)) * 100)}%`;
-        document.getElementById("barFat").style.width = `${Math.min(100, (total.fat / 45) * 100)}%`;
-        document.getElementById("barCarb").style.width = `${Math.min(100, (total.carb / 130) * 100)}%`;
-        document.getElementById("barFiber").style.width = `${Math.min(100, (total.fiber / 25) * 100)}%`;
+        document.getElementById("valPro").innerHTML = `<strong style="color:var(--pro-color)">~${TimeUtil.fmt(total.protein)}</strong> / ${TimeUtil.fmt(targets.proTarget)}g <span style="opacity:.8">(${TimeUtil.fmt(remPro)}g kaldı)</span>`;
+        document.getElementById("valCarb").innerHTML = `<strong style="color:var(--carb-color)">~${TimeUtil.fmt(total.carb)}</strong> / ${TimeUtil.fmt(targets.carbTarget)}g <span style="opacity:.8">(${TimeUtil.fmt(remCarb)}g kaldı)</span>`;
+        document.getElementById("valFat").innerHTML = `<strong style="color:var(--fat-color)">~${TimeUtil.fmt(total.fat)}</strong> / ${TimeUtil.fmt(targets.fatTarget)}g <span style="opacity:.8">(${TimeUtil.fmt(remFat)}g kaldı)</span>`;
+        document.getElementById("valFiber").innerHTML = `<strong style="color:var(--fiber-color)">~${TimeUtil.fmt(total.fiber)}</strong> / ${TimeUtil.fmt(targets.fiberTarget)}g <span style="opacity:.8">(${TimeUtil.fmt(remFiber)}g kaldı)</span>`;
+
+        document.getElementById("barPro").style.width = `${Math.min(100, (total.protein / Math.max(1, targets.proTarget)) * 100)}%`;
+        document.getElementById("barCarb").style.width = `${Math.min(100, (total.carb / Math.max(1, targets.carbTarget)) * 100)}%`;
+        document.getElementById("barFat").style.width = `${Math.min(100, (total.fat / Math.max(1, targets.fatTarget)) * 100)}%`;
+        document.getElementById("barFiber").style.width = `${Math.min(100, (total.fiber / Math.max(1, targets.fiberTarget)) * 100)}%`;
 
         const evalRes = MacroEngine.evaluateDayStatus(activeKey, dayObj, todayKey, goals);
+        document.getElementById("kcalRingBox").classList.toggle("goal-hit", Boolean(evalRes.isHit));
+
         const banner = document.getElementById("dailyStatusBanner");
         if (evalRes.text) {
           banner.className = `alert-strip ${evalRes.bannerClass || "warn"}`;
@@ -1545,26 +1406,32 @@ JSON ŞEMASI:
           banner.classList.add("hidden");
         }
 
-        const excBtn = document.getElementById("exceptionToggleBtn");
-        excBtn.classList.toggle("active", Boolean(dayObj.isException));
-        excBtn.textContent = dayObj.isException ? "🛡️ İstisna Günü: Açık" : "🛡️ İstisna Günü: Kapalı";
+        const wVal = this.state.weights[activeKey];
+        document.getElementById("todayWeightChip").textContent = wVal ? `${TimeUtil.fmt(wVal)} kg` : "Gir";
 
         const hasSnackItems = (dayObj.meals[3]?.length || 0) > 0;
         const showSnack = this.state.showSnackSlot || hasSnackItems;
         document.getElementById("meal3Card").classList.toggle("hidden", !showSnack);
         document.getElementById("snackToggleBtn").classList.toggle("active", showSnack);
+        document.getElementById("snackStatusText").textContent = showSnack ? "Açık" : "Kapalı";
 
-        const wVal = this.state.weights[activeKey];
-        document.getElementById("todayWeightChip").textContent = wVal ? `${TimeUtil.fmt(wVal)} kg` : "Tartım Gir";
+        document.getElementById("exceptionToggleBtn").classList.toggle("active", Boolean(dayObj.isException));
+        document.getElementById("excStatusText").textContent = dayObj.isException ? "Açık" : "Kapalı";
 
-        const qCount = this.state.offlineQueue.length;
-        const qChip = document.getElementById("offlineQueueChip");
-        qChip.classList.toggle("hidden", qCount === 0);
-        qChip.textContent = `⏳ Bekleyen Fotoğraf (${qCount})`;
+        const fourthBtn = document.getElementById("fourthTileBtn");
+        if (this.offlineQueueCount > 0) {
+          fourthBtn.className = "action-tile queue-alert";
+          document.getElementById("fourthTileLabel").textContent = "⏳ Bekleyen Foto";
+          document.getElementById("fourthTileBadge").textContent = `${this.offlineQueueCount} İşle`;
+        } else {
+          fourthBtn.className = "action-tile";
+          document.getElementById("fourthTileLabel").textContent = "🧹 Günü Sıfırla";
+          document.getElementById("fourthTileBadge").textContent = total.kcal > 0 ? "Temizle" : "Boş";
+        }
 
-        document.getElementById("meal1Sub").textContent = `~${TimeUtil.fmt(m1.kcal)} kcal • ${TimeUtil.fmt(m1.protein)}g P`;
-        document.getElementById("meal2Sub").textContent = `~${TimeUtil.fmt(m2.kcal)} kcal • ${TimeUtil.fmt(m2.protein)}g P`;
-        document.getElementById("meal3Sub").textContent = `~${TimeUtil.fmt(m3.kcal)} kcal • ${TimeUtil.fmt(m3.protein)}g P`;
+        document.getElementById("meal1Sub").innerHTML = this.formatMealSubHtml(m1);
+        document.getElementById("meal2Sub").innerHTML = this.formatMealSubHtml(m2);
+        document.getElementById("meal3Sub").innerHTML = this.formatMealSubHtml(m3);
 
         this.renderMealItems("meal1Items", activeKey, 1, dayObj.meals[1] || []);
         this.renderMealItems("meal2Items", activeKey, 2, dayObj.meals[2] || []);
@@ -1576,36 +1443,42 @@ JSON ŞEMASI:
       renderMealItems(containerId, dayKey, mealNum, items) {
         const el = document.getElementById(containerId);
         if (!items.length) {
-          el.innerHTML = `<div class="stat-lbl" style="padding-top:6px;">Henüz kalem eklenmedi.</div>`;
+          el.innerHTML = `<div class="empty-meal-cta" onclick="App.openAddMealModal(${mealNum})">＋ Bu öğüne yemek veya besin etiketi ekle</div>`;
           return;
         }
-        el.innerHTML = items.map(it => `
-          <div class="item-row">
-            <div>
-              <div class="item-name">${TimeUtil.escapeHtml(TimeUtil.toTitleCaseTR(it.name))} <span class="stat-lbl">(${TimeUtil.escapeHtml(it.portionLabel || "Tam")})</span></div>
-              <div class="item-meta">
-                ~${TimeUtil.fmt(it.kcal)} kcal • ${TimeUtil.fmt(it.protein)}g P • ${TimeUtil.fmt(it.fat)}g Y • ${TimeUtil.fmt(it.carb)}g KH • ${TimeUtil.fmt(it.fiber || 0)}g Lif
-                ${it.grams ? `• ${TimeUtil.fmt(it.grams)}g` : ""}
+        el.innerHTML = items.map(it => {
+          const portionStr = it.grams ? `${TimeUtil.fmt(it.grams)}g` : (it.portionLabel || "Tam");
+          return `
+            <div class="food-item-card">
+              <div class="food-item-top">
+                <div class="food-name-group">
+                  <span class="food-name">${TimeUtil.escapeHtml(TimeUtil.toTitleCaseTR(it.name))}</span>
+                  <span class="portion-tag">${TimeUtil.escapeHtml(portionStr)}</span>
+                </div>
+                <div class="icon-actions">
+                  <button class="icon-btn" data-day="${dayKey}" data-meal="${mealNum}" data-id="${it.id}" onclick="App.handleEditClick(this)">✎</button>
+                  <button class="icon-btn del" data-day="${dayKey}" data-meal="${mealNum}" data-id="${it.id}" onclick="App.handleDeleteClick(this)">🗑</button>
+                </div>
+              </div>
+              <div class="mini-macro-table">
+                <div class="mm-cell kcal"><span class="mm-val">~${TimeUtil.fmt(it.kcal)}</span><span class="mm-lbl">Kcal</span></div>
+                <div class="mm-cell pro"><span class="mm-val">${TimeUtil.fmt(it.protein)}g</span><span class="mm-lbl">Prot</span></div>
+                <div class="mm-cell carb"><span class="mm-val">${TimeUtil.fmt(it.carb)}g</span><span class="mm-lbl">Karb</span></div>
+                <div class="mm-cell fat"><span class="mm-val">${TimeUtil.fmt(it.fat)}g</span><span class="mm-lbl">Yağ</span></div>
               </div>
             </div>
-            <div class="item-actions">
-              <button class="btn btn-sm" data-day="${dayKey}" data-meal="${mealNum}" data-id="${it.id}" onclick="App.handleEditClick(this)">✎ Düzenle</button>
-              <button class="btn btn-sm btn-danger" data-day="${dayKey}" data-meal="${mealNum}" data-id="${it.id}" onclick="App.handleDeleteClick(this)">🗑 Sil</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       },
 
       handleDeleteClick(btn) {
-        const dayKey = btn.dataset.day;
-        const mealNum = Number(btn.dataset.meal);
-        const itemId = btn.dataset.id;
+        const dayKey = btn.dataset.day, mealNum = Number(btn.dataset.meal), itemId = btn.dataset.id;
         const list = this.state.days[dayKey]?.meals?.[mealNum];
         if (!list) return;
         const idx = list.findIndex(x => x.id === itemId);
         if (idx === -1) return;
         const [removed] = list.splice(idx, 1);
-        this.lastDeleted = { dayKey, mealNum, item: removed, index: idx };
+        this.lastDeleted = { type: "single", dayKey, mealNum, item: removed, index: idx };
         StorageEngine.save(this.state);
         this.renderAll();
         this.showUndoToast(`"${TimeUtil.toTitleCaseTR(removed.name)}" silindi`);
@@ -1617,7 +1490,11 @@ JSON ŞEMASI:
         if (!this.state.days[last.dayKey]) {
           this.state.days[last.dayKey] = { dateKey: last.dayKey, isException: false, meals: { 1: [], 2: [], 3: [] } };
         }
-        this.state.days[last.dayKey].meals[last.mealNum].splice(last.index, 0, last.item);
+        if (last.type === "dayClear") {
+          this.state.days[last.dayKey].meals = last.mealsSnapshot;
+        } else {
+          this.state.days[last.dayKey].meals[last.mealNum].splice(last.index, 0, last.item);
+        }
         this.lastDeleted = null;
         StorageEngine.save(this.state);
         document.getElementById("undoToast").classList.remove("show");
@@ -1628,35 +1505,26 @@ JSON ŞEMASI:
         document.getElementById("undoText").textContent = msg;
         document.getElementById("undoToast").classList.add("show");
         clearTimeout(this.undoTimer);
-        this.undoTimer = setTimeout(() => {
-          document.getElementById("undoToast").classList.remove("show");
-        }, 5000);
+        this.undoTimer = setTimeout(() => document.getElementById("undoToast").classList.remove("show"), 5000);
       },
 
       handleEditClick(btn) {
-        const dayKey = btn.dataset.day;
-        const mealNum = Number(btn.dataset.meal);
-        const itemId = btn.dataset.id;
+        const dayKey = btn.dataset.day, mealNum = Number(btn.dataset.meal), itemId = btn.dataset.id;
         const item = this.state.days[dayKey]?.meals?.[mealNum]?.find(x => x.id === itemId);
         if (!item) return;
-
         this.editingRef = { dayKey, mealNum, itemId };
         this.editBaseSnapshot = {
-          grams: Number(item.grams || 100),
-          kcal: Number(item.kcal || 0),
-          protein: Number(item.protein || 0),
-          fat: Number(item.fat || 0),
-          carb: Number(item.carb || 0),
-          fiber: Number(item.fiber || 0)
+          grams: Number(item.grams || 100), kcal: Number(item.kcal || 0),
+          protein: Number(item.protein || 0), fat: Number(item.fat || 0),
+          carb: Number(item.carb || 0), fiber: Number(item.fiber || 0)
         };
-
         document.getElementById("editName").value = TimeUtil.toTitleCaseTR(item.name || "");
         document.getElementById("editGrams").value = item.grams ?? "";
         document.getElementById("editSlotSelect").value = String(mealNum);
         document.getElementById("editKcal").value = item.kcal ?? 0;
         document.getElementById("editPro").value = item.protein ?? 0;
-        document.getElementById("editFat").value = item.fat ?? 0;
         document.getElementById("editCarb").value = item.carb ?? 0;
+        document.getElementById("editFat").value = item.fat ?? 0;
         document.getElementById("editFiber").value = item.fiber ?? 0;
         this.openModal("editFoodModal");
       },
@@ -1668,8 +1536,8 @@ JSON ŞEMASI:
         const ratio = newGrams / snap.grams;
         document.getElementById("editKcal").value = TimeUtil.round1(snap.kcal * ratio);
         document.getElementById("editPro").value = TimeUtil.round1(snap.protein * ratio);
-        document.getElementById("editFat").value = TimeUtil.round1(snap.fat * ratio);
         document.getElementById("editCarb").value = TimeUtil.round1(snap.carb * ratio);
+        document.getElementById("editFat").value = TimeUtil.round1(snap.fat * ratio);
         document.getElementById("editFiber").value = TimeUtil.round1(snap.fiber * ratio);
       },
 
@@ -1679,7 +1547,6 @@ JSON ŞEMASI:
         const oldList = this.state.days[ref.dayKey]?.meals?.[ref.mealNum];
         const idx = oldList?.findIndex(x => x.id === ref.itemId) ?? -1;
         if (idx === -1) return;
-
         const targetSlot = Number(document.getElementById("editSlotSelect").value) || ref.mealNum;
         const gramsVal = parseFloat(document.getElementById("editGrams").value);
         const updated = {
@@ -1689,19 +1556,17 @@ JSON ŞEMASI:
           portionLabel: !isNaN(gramsVal) ? `${TimeUtil.fmt(gramsVal)}g` : oldList[idx].portionLabel,
           kcal: TimeUtil.round1(parseFloat(document.getElementById("editKcal").value) || 0),
           protein: TimeUtil.round1(parseFloat(document.getElementById("editPro").value) || 0),
-          fat: TimeUtil.round1(parseFloat(document.getElementById("editFat").value) || 0),
           carb: TimeUtil.round1(parseFloat(document.getElementById("editCarb").value) || 0),
+          fat: TimeUtil.round1(parseFloat(document.getElementById("editFat").value) || 0),
           fiber: TimeUtil.round1(parseFloat(document.getElementById("editFiber").value) || 0)
         };
-
-        if (targetSlot === ref.mealNum) {
-          oldList[idx] = updated;
-        } else {
+        if (targetSlot === ref.mealNum) oldList[idx] = updated;
+        else {
           oldList.splice(idx, 1);
           this.state.days[ref.dayKey].meals[targetSlot].push(updated);
           if (targetSlot === 3) this.state.showSnackSlot = true;
         }
-
+        this.recordInCatalog(updated);
         StorageEngine.save(this.state);
         this.closeModal("editFoodModal");
         this.renderAll();
@@ -1713,7 +1578,6 @@ JSON ŞEMASI:
         const list = this.state.days[ref.dayKey]?.meals?.[ref.mealNum];
         const idx = list?.findIndex(x => x.id === ref.itemId) ?? -1;
         if (idx === -1) return;
-
         const [item] = list.splice(idx, 1);
         const prevKey = TimeUtil.shiftDateKey(ref.dayKey, -1);
         if (!this.state.days[prevKey]) {
@@ -1726,33 +1590,87 @@ JSON ŞEMASI:
         this.showUndoToast(`"${item.name}" ${prevKey} tarihine taşındı`);
       },
 
-      /* =====================================================================
-         ADD FOOD MODAL (PHOTO / SMART / MANUAL / PRESETS & RECIPES / RECENT)
-         ===================================================================== */
       openAddMealModal(mealNum) {
         this.activeMealSlot = mealNum;
         this.photoDraft = [];
-        const label = mealNum === 3 ? "Ara Öğün" : `Öğün ${mealNum}`;
-        document.getElementById("addModalTitle").textContent = `${label} — Yemek Ekle`;
+        document.getElementById("addModalTitle").textContent = `${mealNum === 3 ? "Ara Öğün" : `Öğün ${mealNum}`} — Yemek Ekle`;
         document.getElementById("photoDraftList").innerHTML = "";
         document.getElementById("photoNotice").classList.add("hidden");
+        document.getElementById("photoShimmer").classList.add("hidden");
         document.getElementById("commitPhotoBtn").classList.add("hidden");
         document.getElementById("smartNotice").classList.add("hidden");
-        this.setAddMode(this.addMode || "photo");
+        this.setMainSegment(this.mainSegment || "ai");
+        this.updateLabel100Preview();
         this.openModal("addFoodModal");
       },
 
-      setAddMode(mode) {
-        this.addMode = mode;
-        ["photo", "smart", "manual", "presets", "history"].forEach(m => {
-          document.getElementById(`modeBtn-${m}`).classList.toggle("active", m === mode);
-          document.getElementById(`modePane-${m}`).classList.toggle("hidden", m !== mode);
+      setMainSegment(seg) {
+        this.mainSegment = seg;
+        ["ai", "manual", "saved"].forEach(s => {
+          document.getElementById(`segBtn-${s}`).classList.toggle("active", s === seg);
+          document.getElementById(`segPane-${s}`).classList.toggle("hidden", s !== seg);
         });
-        if (mode === "presets") {
-          this.renderPresets();
-          this.renderRecipes();
+        this.setSubTab(seg, this.subTabs[seg]);
+      },
+
+      setSubTab(seg, sub) {
+        this.subTabs[seg] = sub;
+        if (seg === "ai") {
+          ["photo", "smart"].forEach(p => {
+            document.getElementById(`subAi-${p}`).classList.toggle("active", p === sub);
+            document.getElementById(`aiPane-${p}`).classList.toggle("hidden", p !== sub);
+          });
+        } else if (seg === "manual") {
+          ["label100", "form", "presets"].forEach(p => {
+            document.getElementById(`subMan-${p}`).classList.toggle("active", p === sub);
+            document.getElementById(`manPane-${p}`).classList.toggle("hidden", p !== sub);
+          });
+          if (sub === "presets") this.renderPresets();
+        } else if (seg === "saved") {
+          ["history", "recipes"].forEach(p => {
+            document.getElementById(`subSav-${p}`).classList.toggle("active", p === sub);
+            document.getElementById(`savPane-${p}`).classList.toggle("hidden", p !== sub);
+          });
+          if (sub === "history") this.renderRecentFoods();
+          if (sub === "recipes") this.renderRecipes();
         }
-        if (mode === "history") this.renderRecentFoods();
+      },
+
+      updateLabel100Preview() {
+        const g = Math.max(0, parseFloat(document.getElementById("lblEatenGrams")?.value) || 0);
+        const ratio = g / 100;
+        const k = TimeUtil.round1((parseFloat(document.getElementById("lblKcal100")?.value) || 0) * ratio);
+        const p = TimeUtil.round1((parseFloat(document.getElementById("lblPro100")?.value) || 0) * ratio);
+        const c = TimeUtil.round1((parseFloat(document.getElementById("lblCarb100")?.value) || 0) * ratio);
+        const f = TimeUtil.round1((parseFloat(document.getElementById("lblFat100")?.value) || 0) * ratio);
+        document.getElementById("lbl100Preview").innerHTML =
+          `${TimeUtil.fmt(g)}g için: <span style="color:var(--kcal-color)">~${TimeUtil.fmt(k)} kcal</span> • ` +
+          `<span style="color:var(--pro-color)">${TimeUtil.fmt(p)}g P</span> • ` +
+          `<span style="color:var(--carb-color)">${TimeUtil.fmt(c)}g KH</span> • ` +
+          `<span style="color:var(--fat-color)">${TimeUtil.fmt(f)}g Y</span>`;
+      },
+
+      saveLabel100Food() {
+        const rawName = document.getElementById("lblName").value.trim();
+        if (!rawName) return;
+        const g = Math.max(0.1, parseFloat(document.getElementById("lblEatenGrams").value) || 100);
+        const ratio = g / 100;
+        const item = {
+          id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(rawName),
+          portionLabel: `${TimeUtil.fmt(g)}g`, grams: TimeUtil.round1(g),
+          kcal: TimeUtil.round1((parseFloat(document.getElementById("lblKcal100").value) || 0) * ratio),
+          protein: TimeUtil.round1((parseFloat(document.getElementById("lblPro100").value) || 0) * ratio),
+          carb: TimeUtil.round1((parseFloat(document.getElementById("lblCarb100").value) || 0) * ratio),
+          fat: TimeUtil.round1((parseFloat(document.getElementById("lblFat100").value) || 0) * ratio),
+          fiber: TimeUtil.round1((parseFloat(document.getElementById("lblFiber100").value) || 0) * ratio)
+        };
+        const { activeKey } = this.ensureActiveDay();
+        this.state.days[activeKey].meals[this.activeMealSlot].push(item);
+        this.recordInCatalog(item);
+        ["lblName", "lblKcal100", "lblPro100", "lblCarb100", "lblFat100", "lblFiber100"].forEach(id => document.getElementById(id).value = "");
+        StorageEngine.save(this.state);
+        this.closeModal("addFoodModal");
+        this.renderAll();
       },
 
       async onPhotoSelected(event) {
@@ -1765,9 +1683,7 @@ JSON ŞEMASI:
           const img = document.getElementById("photoPreview");
           img.src = this.photoBase64;
           img.classList.remove("hidden");
-        } catch {
-          document.getElementById("fileBtnLabel").textContent = "Görsel okunamadı, tekrar dene";
-        }
+        } catch { document.getElementById("fileBtnLabel").textContent = "Görsel okunamadı, tekrar dene"; }
       },
 
       showPhotoNotice(msg, isErr = false) {
@@ -1780,152 +1696,127 @@ JSON ŞEMASI:
       async runPhotoAnalysis() {
         if (this.isBusy) return;
         const hint = document.getElementById("menuHintInput").value.trim();
-        if (!this.photoBase64) {
-          this.showPhotoNotice("Önce 'Dosya Ekle' ile bir fotoğraf seç.", true);
-          return;
-        }
-        if (!navigator.onLine) {
-          this.showPhotoNotice("İnternet bağlantısı yok. 'Çevrimdışı Kuyruğa Al' ile kaydedip internet gelince analiz edebilirsin.", true);
-          return;
-        }
-        if (!this.state.apiKey) {
-          this.showPhotoNotice("Gemini API anahtarı kayıtlı değil. Ayarlar sekmesinden ekleyebilirsin.", true);
-          return;
-        }
+        if (!this.photoBase64) return this.showPhotoNotice("Önce 'Dosya Ekle' ile bir fotoğraf seç.", true);
+        if (!navigator.onLine) return this.showPhotoNotice("İnternet yok. 'Kuyruğa Al' butonuna basarak fotoğrafı kaydedebilirsin.", true);
+        if (!this.state.apiKey) return this.showPhotoNotice("Gemini API anahtarı kayıtlı değil. Ayarlar sekmesinden ekleyebilirsin.", true);
 
         this.isBusy = true;
         const btn = document.getElementById("analyzePhotoBtn");
-        btn.disabled = true;
-        btn.textContent = "Analiz Ediliyor...";
-        this.showPhotoNotice("Sıkıştırılmış görsel Gemini ile analiz ediliyor...");
+        btn.disabled = true; btn.textContent = "Analiz Ediliyor...";
+        document.getElementById("photoShimmer").classList.remove("hidden");
+        this.showPhotoNotice("Görsel analiz ediliyor...");
 
         try {
-          const parsed = await GeminiEngine.analyzeImage(this.state.apiKey, this.photoBase64, hint, this.state.goals);
+          const parsed = await GeminiEngine.analyzeImage(this.state.apiKey, this.state.models, this.photoBase64, hint, this.state.goals);
+          let hasKjSuspicion = false;
           this.photoDraft = (parsed.items || []).map(it => {
             const baseGrams = TimeUtil.round1(it.baseGrams || 100);
+            const fullKcal = TimeUtil.round1(it.fullKcal || 0);
+            if (fullKcal > 2500) hasKjSuspicion = true;
             return {
-              id: TimeUtil.uid(),
-              name: TimeUtil.toTitleCaseTR(it.name || "Algılanan Ürün"),
-              baseGrams,
-              customGrams: baseGrams,
-              useCustomGrams: false,
-              fullKcal: TimeUtil.round1(it.fullKcal || 0),
-              fullProtein: TimeUtil.round1(it.fullProtein || 0),
-              fullFat: TimeUtil.round1(it.fullFat || 0),
-              fullCarb: TimeUtil.round1(it.fullCarb || 0),
-              fullFiber: TimeUtil.round1(it.fullFiber || 0),
+              id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(it.name || "Algılanan Ürün"),
+              baseGrams, customGrams: baseGrams, useCustomGrams: false, fullKcal,
+              fullProtein: TimeUtil.round1(it.fullProtein || 0), fullFat: TimeUtil.round1(it.fullFat || 0),
+              fullCarb: TimeUtil.round1(it.fullCarb || 0), fullFiber: TimeUtil.round1(it.fullFiber || 0),
               portionKey: PORTION_MAP[it.defaultPortion] ? it.defaultPortion : "tam"
             };
           });
-          this.showPhotoNotice(parsed.summary || "Porsiyon seçebilir veya doğrudan gramaj yazabilirsin.");
+          const summaryMsg = hasKjSuspicion
+            ? "⚠️ Dikkat: 2500 kcal üzeri değer algılandı (kJ karışıklığı olabilir), eklemeden önce kontrol et."
+            : (parsed.summary || "Porsiyon seçebilir veya doğrudan gramaj yazabilirsin.");
+          this.showPhotoNotice(summaryMsg, hasKjSuspicion);
           this.renderPhotoDraft();
           document.getElementById("commitPhotoBtn").classList.remove("hidden");
-        } catch (err) {
-          this.showPhotoNotice(err.message, true);
-        } finally {
-          this.isBusy = false;
-          btn.disabled = false;
-          btn.textContent = "🔍 Analiz Et";
+        } catch (err) { this.showPhotoNotice(err.message, true); }
+        finally {
+          this.isBusy = false; btn.disabled = false; btn.textContent = "🔍 Analiz Et";
+          document.getElementById("photoShimmer").classList.add("hidden");
         }
       },
 
-      savePhotoToOfflineQueue() {
-        if (!this.photoBase64) {
-          this.showPhotoNotice("Kuyruğa almak için önce bir fotoğraf seç.", true);
-          return;
-        }
+      async savePhotoToOfflineQueue() {
+        if (!this.photoBase64) return this.showPhotoNotice("Kuyruğa almak için önce bir fotoğraf seç.", true);
         const { activeKey } = this.ensureActiveDay();
-        const hint = document.getElementById("menuHintInput").value.trim();
-        this.state.offlineQueue.push({
-          id: TimeUtil.uid(),
-          dateKey: activeKey,
-          mealNum: this.activeMealSlot,
-          hint,
-          imageBase64: this.photoBase64,
-          createdAt: TimeUtil.getIstanbulTimeStr()
+        await StorageEngine.enqueueMedia({
+          id: TimeUtil.uid(), dateKey: activeKey, mealNum: this.activeMealSlot,
+          hint: document.getElementById("menuHintInput").value.trim(),
+          imageBase64: this.photoBase64, createdAt: Date.now()
         });
-        StorageEngine.save(this.state);
+        await this.refreshQueueCount();
         this.closeModal("addFoodModal");
         this.renderAll();
         this.showUndoToast("Fotoğraf çevrimdışı kuyruğa kaydedildi");
       },
 
       async processOfflineQueue() {
-        if (this.isBusy || this.state.offlineQueue.length === 0) return;
-        if (!navigator.onLine) {
-          alert("Hâlâ internet bağlantısı görünmüyor.");
-          return;
-        }
-        if (!this.state.apiKey) {
-          alert("Önce Ayarlar sekmesinden Gemini API anahtarını kaydet.");
-          return;
-        }
+        if (this.isBusy) return;
+        const jobs = await StorageEngine.getAllMediaJobs();
+        if (!jobs.length) return;
+        if (!navigator.onLine) return alert("Hâlâ internet bağlantısı görünmüyor.");
+        if (!this.state.apiKey) return alert("Önce Ayarlar sekmesinden Gemini API anahtarını kaydet.");
 
         this.isBusy = true;
-        const chip = document.getElementById("offlineQueueChip");
-        chip.textContent = "⏳ Kuyruk İşleniyor...";
+        document.getElementById("fourthTileBadge").textContent = "İşleniyor...";
         let processed = 0;
 
         try {
-          while (this.state.offlineQueue.length > 0) {
-            const job = this.state.offlineQueue[0];
-            const parsed = await GeminiEngine.analyzeImage(this.state.apiKey, job.imageBase64, job.hint, this.state.goals);
+          for (const job of jobs) {
+            const parsed = await GeminiEngine.analyzeImage(this.state.apiKey, this.state.models, job.imageBase64, job.hint, this.state.goals);
             if (!this.state.days[job.dateKey]) {
               this.state.days[job.dateKey] = { dateKey: job.dateKey, isException: false, meals: { 1: [], 2: [], 3: [] } };
             }
             (parsed.items || []).forEach(it => {
               const cfg = PORTION_MAP[it.defaultPortion] || PORTION_MAP.tam;
               if (cfg.mult === 0) return;
-              this.state.days[job.dateKey].meals[job.mealNum].push({
-                id: TimeUtil.uid(),
-                name: TimeUtil.toTitleCaseTR(it.name || "Kuyruk Ürünü"),
-                portionLabel: cfg.label,
-                grams: it.baseGrams ? TimeUtil.round1(it.baseGrams * cfg.mult) : null,
-                kcal: TimeUtil.round1((it.fullKcal || 0) * cfg.mult),
-                protein: TimeUtil.round1((it.fullProtein || 0) * cfg.mult),
-                fat: TimeUtil.round1((it.fullFat || 0) * cfg.mult),
-                carb: TimeUtil.round1((it.fullCarb || 0) * cfg.mult),
+              const entry = {
+                id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(it.name || "Kuyruk Ürünü"),
+                portionLabel: cfg.label, grams: it.baseGrams ? TimeUtil.round1(it.baseGrams * cfg.mult) : null,
+                kcal: TimeUtil.round1((it.fullKcal || 0) * cfg.mult), protein: TimeUtil.round1((it.fullProtein || 0) * cfg.mult),
+                fat: TimeUtil.round1((it.fullFat || 0) * cfg.mult), carb: TimeUtil.round1((it.fullCarb || 0) * cfg.mult),
                 fiber: TimeUtil.round1((it.fullFiber || 0) * cfg.mult)
-              });
+              };
+              this.state.days[job.dateKey].meals[job.mealNum].push(entry);
+              this.recordInCatalog(entry);
             });
-            this.state.offlineQueue.shift();
+            await StorageEngine.removeMediaJob(job.id);
             processed++;
             StorageEngine.save(this.state);
           }
+          await this.refreshQueueCount();
           this.renderAll();
           this.showUndoToast(`${processed} bekleyen fotoğraf analiz edilip eklendi`);
         } catch (err) {
-          alert(`Kuyruk işlenirken hata: ${err.message}`);
+          await this.refreshQueueCount();
           this.renderAll();
-        } finally {
-          this.isBusy = false;
-        }
+          alert(`Kuyruk işlenirken hata: ${err.message}`);
+        } finally { this.isBusy = false; }
       },
 
       getDraftMultiplier(it) {
-        if (it.useCustomGrams && it.baseGrams > 0) {
-          return Math.max(0, Number(it.customGrams || 0) / it.baseGrams);
-        }
+        if (it.useCustomGrams && it.baseGrams > 0) return Math.max(0, Number(it.customGrams || 0) / it.baseGrams);
         return PORTION_MAP[it.portionKey]?.mult ?? 1;
       },
 
       renderPhotoDraft() {
-        const el = document.getElementById("photoDraftList");
-        el.innerHTML = this.photoDraft.map(it => {
+        document.getElementById("photoDraftList").innerHTML = this.photoDraft.map(it => {
           const mult = this.getDraftMultiplier(it);
           return `
-            <div class="item-row" style="margin-top:8px;flex-direction:column;">
-              <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;">
-                <strong>${TimeUtil.escapeHtml(it.name)}</strong>
-                <span style="font-size:12px;font-weight:700;color:var(--green);">~${TimeUtil.fmt(it.fullKcal * mult)} kcal • ${TimeUtil.fmt(it.fullProtein * mult)}g P</span>
+            <div class="food-item-card" style="margin-top:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-size:13.5px;">${TimeUtil.escapeHtml(it.name)}</strong>
+                <span style="font-size:11.5px;font-weight:800;">
+                  <span style="color:var(--kcal-color)">~${TimeUtil.fmt(it.fullKcal * mult)} kcal</span> •
+                  <span style="color:var(--pro-color)">${TimeUtil.fmt(it.fullProtein * mult)}g P</span> •
+                  <span style="color:var(--carb-color)">${TimeUtil.fmt(it.fullCarb * mult)}g KH</span>
+                </span>
               </div>
-              <div class="portion-group" style="width:100%;">
+              <div class="portion-group">
                 ${Object.entries(PORTION_MAP).map(([k, cfg]) => `
                   <button type="button" class="portion-btn ${!it.useCustomGrams && it.portionKey === k ? "selected" : ""}" data-id="${it.id}" data-portion="${k}" onclick="App.setDraftPortion(this)">${cfg.label}</button>
                 `).join("")}
               </div>
-              <div style="display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;">
-                <span class="stat-lbl" style="white-space:nowrap;">Özel Gramaj (Baz: ${TimeUtil.fmt(it.baseGrams)}g):</span>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+                <span style="font-size:11.5px;color:var(--muted);white-space:nowrap;">Özel Gramaj (Baz: ${TimeUtil.fmt(it.baseGrams)}g):</span>
                 <input type="number" step="0.1" value="${it.useCustomGrams ? it.customGrams : ""}" placeholder="Örn: 42" data-id="${it.id}" oninput="App.setDraftCustomGrams(this)" style="padding:6px 9px;font-size:12.5px;" />
               </div>
             </div>
@@ -1936,8 +1827,7 @@ JSON ŞEMASI:
       setDraftPortion(btn) {
         const it = this.photoDraft.find(x => x.id === btn.dataset.id);
         if (!it) return;
-        it.useCustomGrams = false;
-        it.portionKey = btn.dataset.portion;
+        it.useCustomGrams = false; it.portionKey = btn.dataset.portion;
         this.renderPhotoDraft();
       },
 
@@ -1945,42 +1835,27 @@ JSON ŞEMASI:
         const it = this.photoDraft.find(x => x.id === input.dataset.id);
         if (!it) return;
         const val = parseFloat(input.value);
-        if (!isNaN(val) && val >= 0) {
-          it.useCustomGrams = true;
-          it.customGrams = val;
-        } else {
-          it.useCustomGrams = false;
-        }
+        if (!isNaN(val) && val >= 0) { it.useCustomGrams = true; it.customGrams = val; }
+        else it.useCustomGrams = false;
         this.renderPhotoDraft();
       },
 
       commitPhotoDraft() {
         const { activeKey } = this.ensureActiveDay();
         const target = this.state.days[activeKey].meals[this.activeMealSlot];
-
         this.photoDraft.forEach(it => {
           const mult = this.getDraftMultiplier(it);
           if (mult === 0) return;
-          const finalGrams = it.useCustomGrams
-            ? TimeUtil.round1(it.customGrams)
-            : TimeUtil.round1(it.baseGrams * mult);
-          const pLabel = it.useCustomGrams
-            ? `${TimeUtil.fmt(finalGrams)}g`
-            : (PORTION_MAP[it.portionKey]?.label || "Tam");
-
-          target.push({
-            id: TimeUtil.uid(),
-            name: TimeUtil.toTitleCaseTR(it.name),
-            portionLabel: pLabel,
-            grams: finalGrams,
-            kcal: TimeUtil.round1(it.fullKcal * mult),
-            protein: TimeUtil.round1(it.fullProtein * mult),
-            fat: TimeUtil.round1(it.fullFat * mult),
-            carb: TimeUtil.round1(it.fullCarb * mult),
-            fiber: TimeUtil.round1(it.fullFiber * mult)
-          });
+          const finalGrams = it.useCustomGrams ? TimeUtil.round1(it.customGrams) : TimeUtil.round1(it.baseGrams * mult);
+          const entry = {
+            id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(it.name),
+            portionLabel: it.useCustomGrams ? `${TimeUtil.fmt(finalGrams)}g` : (PORTION_MAP[it.portionKey]?.label || "Tam"),
+            grams: finalGrams, kcal: TimeUtil.round1(it.fullKcal * mult), protein: TimeUtil.round1(it.fullProtein * mult),
+            fat: TimeUtil.round1(it.fullFat * mult), carb: TimeUtil.round1(it.fullCarb * mult), fiber: TimeUtil.round1(it.fullFiber * mult)
+          };
+          target.push(entry);
+          this.recordInCatalog(entry);
         });
-
         this.photoDraft = [];
         StorageEngine.save(this.state);
         this.closeModal("addFoodModal");
@@ -1992,93 +1867,73 @@ JSON ŞEMASI:
         const cmd = document.getElementById("smartCommandInput").value.trim();
         const notice = document.getElementById("smartNotice");
         if (!cmd) return;
-
         this.isBusy = true;
         const btn = document.getElementById("smartAddBtn");
         btn.disabled = true;
-        notice.classList.remove("hidden");
-        notice.className = "notice";
-        notice.textContent = "Komut hesaplanıyor...";
+        notice.classList.remove("hidden"); notice.className = "notice"; notice.textContent = "Komut hesaplanıyor...";
 
         try {
           let items = [];
           if (this.state.apiKey && navigator.onLine) {
-            const parsed = await GeminiEngine.parseCommand(this.state.apiKey, cmd);
+            const parsed = await GeminiEngine.parseCommand(this.state.apiKey, this.state.models, cmd);
             items = (parsed.items || []).map(it => ({
-              id: TimeUtil.uid(),
-              name: TimeUtil.toTitleCaseTR(it.name || cmd),
+              id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(it.name || cmd),
               portionLabel: it.portionLabel || (it.grams ? `${TimeUtil.fmt(it.grams)}g` : "Komut"),
               grams: it.grams ? TimeUtil.round1(it.grams) : null,
-              kcal: TimeUtil.round1(it.kcal || 0),
-              protein: TimeUtil.round1(it.protein || 0),
-              fat: TimeUtil.round1(it.fat || 0),
-              carb: TimeUtil.round1(it.carb || 0),
-              fiber: TimeUtil.round1(it.fiber || 0)
+              kcal: TimeUtil.round1(it.kcal || 0), protein: TimeUtil.round1(it.protein || 0),
+              fat: TimeUtil.round1(it.fat || 0), carb: TimeUtil.round1(it.carb || 0), fiber: TimeUtil.round1(it.fiber || 0)
             }));
           } else {
             const gMatch = cmd.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gram|ml)/i);
             const grams = gMatch ? TimeUtil.round1(parseFloat(gMatch[1].replace(",", "."))) : 150;
             items = [{
-              id: TimeUtil.uid(),
-              name: TimeUtil.toTitleCaseTR(cmd),
-              portionLabel: `${TimeUtil.fmt(grams)}g`,
-              grams,
-              kcal: TimeUtil.round1(grams * 1.45),
-              protein: TimeUtil.round1(grams * 0.12),
-              fat: TimeUtil.round1(grams * 0.045),
-              carb: TimeUtil.round1(grams * 0.14),
-              fiber: TimeUtil.round1(grams * 0.015)
+              id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(cmd), portionLabel: `${TimeUtil.fmt(grams)}g`, grams,
+              kcal: TimeUtil.round1(grams * 1.45), protein: TimeUtil.round1(grams * 0.12),
+              fat: TimeUtil.round1(grams * 0.045), carb: TimeUtil.round1(grams * 0.14), fiber: TimeUtil.round1(grams * 0.015)
             }];
           }
-
           const { activeKey } = this.ensureActiveDay();
-          this.state.days[activeKey].meals[this.activeMealSlot].push(...items);
+          items.forEach(it => { this.state.days[activeKey].meals[this.activeMealSlot].push(it); this.recordInCatalog(it); });
           document.getElementById("smartCommandInput").value = "";
           StorageEngine.save(this.state);
           this.closeModal("addFoodModal");
           this.renderAll();
-        } catch (err) {
-          notice.className = "notice err";
-          notice.textContent = err.message;
-        } finally {
-          this.isBusy = false;
-          btn.disabled = false;
-        }
+        } catch (err) { notice.className = "notice err"; notice.textContent = err.message; }
+        finally { this.isBusy = false; btn.disabled = false; }
       },
 
       saveManualFood() {
         const rawName = document.getElementById("manName").value.trim();
         if (!rawName) return;
         const gramsVal = parseFloat(document.getElementById("manGrams").value);
-        const { activeKey } = this.ensureActiveDay();
-        this.state.days[activeKey].meals[this.activeMealSlot].push({
-          id: TimeUtil.uid(),
-          name: TimeUtil.toTitleCaseTR(rawName),
+        const entry = {
+          id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(rawName),
           portionLabel: !isNaN(gramsVal) ? `${TimeUtil.fmt(gramsVal)}g` : "Manuel",
           grams: isNaN(gramsVal) ? null : TimeUtil.round1(gramsVal),
           kcal: TimeUtil.round1(parseFloat(document.getElementById("manKcal").value) || 0),
           protein: TimeUtil.round1(parseFloat(document.getElementById("manPro").value) || 0),
-          fat: TimeUtil.round1(parseFloat(document.getElementById("manFat").value) || 0),
           carb: TimeUtil.round1(parseFloat(document.getElementById("manCarb").value) || 0),
+          fat: TimeUtil.round1(parseFloat(document.getElementById("manFat").value) || 0),
           fiber: TimeUtil.round1(parseFloat(document.getElementById("manFiber").value) || 0)
-        });
-        ["manName", "manGrams", "manKcal", "manPro", "manFat", "manCarb", "manFiber"].forEach(id => {
-          document.getElementById(id).value = "";
-        });
+        };
+        const { activeKey } = this.ensureActiveDay();
+        this.state.days[activeKey].meals[this.activeMealSlot].push(entry);
+        this.recordInCatalog(entry);
+        ["manName", "manGrams", "manKcal", "manPro", "manCarb", "manFat", "manFiber"].forEach(id => document.getElementById(id).value = "");
         StorageEngine.save(this.state);
         this.closeModal("addFoodModal");
         this.renderAll();
       },
 
-      /* =====================================================================
-         PRESETS, MULTI-SERVING RECIPES & SEARCHABLE RECENT FOODS
-         ===================================================================== */
       renderPresets() {
-        const grid = document.getElementById("quickPresetsGrid");
-        grid.innerHTML = QUICK_PRESETS.map(p => `
+        document.getElementById("quickPresetsGrid").innerHTML = QUICK_PRESETS.map(p => `
           <button type="button" class="preset-card" data-preset-id="${p.id}" onclick="App.addQuickPreset(this)">
             <div style="font-weight:700;font-size:12.5px;">${TimeUtil.escapeHtml(p.name)}</div>
-            <div class="stat-lbl" style="margin-top:2px;">~${TimeUtil.fmt(p.kcal)} kcal • ${TimeUtil.fmt(p.protein)}g P</div>
+            <div style="font-size:11px;margin-top:3px;">
+              <span style="color:var(--kcal-color);font-weight:800;">~${TimeUtil.fmt(p.kcal)} kcal</span> •
+              <span style="color:var(--pro-color);font-weight:700;">${TimeUtil.fmt(p.protein)}g P</span> •
+              <span style="color:var(--carb-color);font-weight:700;">${TimeUtil.fmt(p.carb)}g KH</span>
+            </div>
           </button>
         `).join("");
       },
@@ -2087,40 +1942,32 @@ JSON ŞEMASI:
         const preset = QUICK_PRESETS.find(x => x.id === btn.dataset.presetId);
         if (!preset) return;
         const { activeKey } = this.ensureActiveDay();
-        this.state.days[activeKey].meals[this.activeMealSlot].push({
-          id: TimeUtil.uid(),
-          name: TimeUtil.toTitleCaseTR(preset.name),
-          portionLabel: `${TimeUtil.fmt(preset.grams)}g`,
-          grams: preset.grams,
-          kcal: preset.kcal,
-          protein: preset.protein,
-          fat: preset.fat,
-          carb: preset.carb,
-          fiber: preset.fiber
-        });
+        const entry = {
+          id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(preset.name), portionLabel: `${TimeUtil.fmt(preset.grams)}g`,
+          grams: preset.grams, kcal: preset.kcal, protein: preset.protein, fat: preset.fat, carb: preset.carb, fiber: preset.fiber
+        };
+        this.state.days[activeKey].meals[this.activeMealSlot].push(entry);
+        this.recordInCatalog(entry);
         StorageEngine.save(this.state);
         this.closeModal("addFoodModal");
         this.renderAll();
       },
 
-      toggleNewRecipeForm() {
-        document.getElementById("newRecipeForm").classList.toggle("hidden");
-      },
+      toggleNewRecipeForm() { document.getElementById("newRecipeForm").classList.toggle("hidden"); },
 
       saveRecipe() {
         const name = document.getElementById("recName").value.trim();
         const servings = Math.max(1, parseInt(document.getElementById("recServings").value, 10) || 1);
         if (!name) return;
         this.state.recipes.push({
-          id: TimeUtil.uid(),
-          name: TimeUtil.toTitleCaseTR(name),
-          servings,
+          id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(name), servings,
           totalKcal: TimeUtil.round1(parseFloat(document.getElementById("recKcal").value) || 0),
           totalPro: TimeUtil.round1(parseFloat(document.getElementById("recPro").value) || 0),
+          totalCarb: TimeUtil.round1(parseFloat(document.getElementById("recCarb").value) || 0),
           totalFat: TimeUtil.round1(parseFloat(document.getElementById("recFat").value) || 0),
-          totalCarb: TimeUtil.round1(parseFloat(document.getElementById("recCarb").value) || 0)
+          totalFiber: TimeUtil.round1(parseFloat(document.getElementById("recFiber").value) || 0)
         });
-        ["recName", "recKcal", "recPro", "recFat", "recCarb"].forEach(id => document.getElementById(id).value = "");
+        ["recName", "recKcal", "recPro", "recCarb", "recFat", "recFiber"].forEach(id => document.getElementById(id).value = "");
         document.getElementById("newRecipeForm").classList.add("hidden");
         StorageEngine.save(this.state);
         this.renderRecipes();
@@ -2129,25 +1976,25 @@ JSON ŞEMASI:
       renderRecipes() {
         const el = document.getElementById("recipesList");
         if (!this.state.recipes.length) {
-          el.innerHTML = `<div class="stat-lbl">Henüz kayıtlı tarif yok. Ev yemeğini porsiyonlara bölmek için "+ Yeni Tarif" ekleyebilirsin.</div>`;
+          el.innerHTML = `<div style="font-size:12px;color:var(--muted);">Henüz kayıtlı tarif yok. Ev yemeğini porsiyonlara bölmek için "+ Yeni Tarif" ekleyebilirsin.</div>`;
           return;
         }
-        el.innerHTML = this.state.recipes.map(r => {
-          const perKcal = TimeUtil.round1(r.totalKcal / r.servings);
-          const perPro = TimeUtil.round1(r.totalPro / r.servings);
-          return `
-            <div class="item-row">
-              <div>
-                <div class="item-name">${TimeUtil.escapeHtml(r.name)} (1/${r.servings} Porsiyon)</div>
-                <div class="item-meta">~${TimeUtil.fmt(perKcal)} kcal • ${TimeUtil.fmt(perPro)}g P</div>
-              </div>
-              <div class="item-actions">
-                <button class="btn btn-sm btn-mint" data-rec-id="${r.id}" onclick="App.addRecipeServing(this)">+ 1 Porsiyon</button>
-                <button class="btn btn-sm btn-danger" data-rec-id="${r.id}" onclick="App.deleteRecipe(this)">🗑</button>
+        el.innerHTML = this.state.recipes.map(r => `
+          <div class="food-item-card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div class="food-name">${TimeUtil.escapeHtml(r.name)} (1/${r.servings})</div>
+              <div style="font-size:11px;margin-top:2px;">
+                <span style="color:var(--kcal-color);font-weight:800;">~${TimeUtil.fmt(r.totalKcal / r.servings)} kcal</span> •
+                <span style="color:var(--pro-color);font-weight:700;">${TimeUtil.fmt(r.totalPro / r.servings)}g P</span> •
+                <span style="color:var(--carb-color);font-weight:700;">${TimeUtil.fmt(r.totalCarb / r.servings)}g KH</span>
               </div>
             </div>
-          `;
-        }).join("");
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-sm btn-mint" data-rec-id="${r.id}" onclick="App.addRecipeServing(this)">+ Ekle</button>
+              <button class="btn btn-sm btn-danger" data-rec-id="${r.id}" onclick="App.deleteRecipe(this)">🗑</button>
+            </div>
+          </div>
+        `).join("");
       },
 
       addRecipeServing(btn) {
@@ -2155,15 +2002,10 @@ JSON ŞEMASI:
         if (!r) return;
         const { activeKey } = this.ensureActiveDay();
         this.state.days[activeKey].meals[this.activeMealSlot].push({
-          id: TimeUtil.uid(),
-          name: r.name,
-          portionLabel: `1/${r.servings} Porsiyon`,
-          grams: null,
-          kcal: TimeUtil.round1(r.totalKcal / r.servings),
-          protein: TimeUtil.round1(r.totalPro / r.servings),
-          fat: TimeUtil.round1(r.totalFat / r.servings),
-          carb: TimeUtil.round1(r.totalCarb / r.servings),
-          fiber: 0
+          id: TimeUtil.uid(), name: r.name, portionLabel: `1/${r.servings} Porsiyon`, grams: null,
+          kcal: TimeUtil.round1(r.totalKcal / r.servings), protein: TimeUtil.round1(r.totalPro / r.servings),
+          fat: TimeUtil.round1(r.totalFat / r.servings), carb: TimeUtil.round1(r.totalCarb / r.servings),
+          fiber: TimeUtil.round1((r.totalFiber || 0) / r.servings)
         });
         StorageEngine.save(this.state);
         this.closeModal("addFoodModal");
@@ -2176,33 +2018,28 @@ JSON ŞEMASI:
         this.renderRecipes();
       },
 
+      onRecentSearchInput() {
+        clearTimeout(this.searchDebounceTimer);
+        this.searchDebounceTimer = setTimeout(() => this.renderRecentFoods(), 150);
+      },
+
       renderRecentFoods() {
         const query = (document.getElementById("recentSearchInput")?.value || "").trim().toLocaleLowerCase("tr-TR");
-        const map = new Map();
-        Object.values(this.state.days).forEach(d => {
-          [1, 2, 3].forEach(m => {
-            (d.meals?.[m] || []).forEach(it => {
-              const cleanName = TimeUtil.toTitleCaseTR(it.name);
-              if (!map.has(cleanName)) map.set(cleanName, { ...it, name: cleanName });
-            });
-          });
-        });
-
-        const list = Array.from(map.values()).filter(it =>
-          !query || it.name.toLocaleLowerCase("tr-TR").includes(query)
-        );
-        this._recentCache = list;
-
+        const filtered = Object.values(this.state.foodCatalog || {}).reverse()
+          .filter(it => !query || it.name.toLocaleLowerCase("tr-TR").includes(query)).slice(0, 40);
+        this._recentCache = filtered;
         const el = document.getElementById("recentFoodsList");
-        if (!list.length) {
-          el.innerHTML = `<div class="stat-lbl">Eşleşen kayıtlı yemek bulunamadı.</div>`;
-          return;
-        }
-        el.innerHTML = list.map((it, idx) => `
-          <div class="item-row">
+        if (!filtered.length) { el.innerHTML = `<div style="font-size:12px;color:var(--muted);">Eşleşen kayıtlı yemek bulunamadı.</div>`; return; }
+        el.innerHTML = filtered.map((it, idx) => `
+          <div class="food-item-card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
-              <div class="item-name">${TimeUtil.escapeHtml(it.name)}</div>
-              <div class="item-meta">~${TimeUtil.fmt(it.kcal)} kcal • ${TimeUtil.fmt(it.protein)}g P • ${TimeUtil.fmt(it.fat)}g Y • ${TimeUtil.fmt(it.carb)}g KH</div>
+              <div class="food-name">${TimeUtil.escapeHtml(it.name)}</div>
+              <div style="font-size:11px;margin-top:2px;">
+                <span style="color:var(--kcal-color);font-weight:800;">~${TimeUtil.fmt(it.kcal)} kcal</span> •
+                <span style="color:var(--pro-color);font-weight:700;">${TimeUtil.fmt(it.protein)}g P</span> •
+                <span style="color:var(--carb-color);font-weight:700;">${TimeUtil.fmt(it.carb)}g KH</span> •
+                <span style="color:var(--fat-color);font-weight:700;">${TimeUtil.fmt(it.fat)}g Y</span>
+              </div>
             </div>
             <button class="btn btn-sm btn-mint" data-recent-idx="${idx}" onclick="App.addRecentByIdx(this)">+ Ekle</button>
           </div>
@@ -2210,105 +2047,102 @@ JSON ŞEMASI:
       },
 
       addRecentByIdx(btn) {
-        const idx = Number(btn.dataset.recentIdx);
-        const item = this._recentCache?.[idx];
+        const item = this._recentCache?.[Number(btn.dataset.recentIdx)];
         if (!item) return;
         const { activeKey } = this.ensureActiveDay();
-        this.state.days[activeKey].meals[this.activeMealSlot].push({
-          ...item,
-          id: TimeUtil.uid()
-        });
+        this.state.days[activeKey].meals[this.activeMealSlot].push({ ...item, id: TimeUtil.uid() });
         StorageEngine.save(this.state);
         this.closeModal("addFoodModal");
         this.renderAll();
       },
 
-      /* =====================================================================
-         REPORT & WEIGHT CHARTS (ACTIVE NON-EMPTY, NON-EXCEPTION DAYS ONLY)
-         ===================================================================== */
       setReportPeriod(kind, days) {
+        if (kind === "calTrend") this.state.calTrendDays = days;
         if (kind === "donut") this.state.donutDays = days;
         if (kind === "avg") this.state.avgDays = days;
         this.renderReport();
       },
 
+      setWeightRange(days) { this.state.weightRangeDays = days; this.renderWeightChart(); },
+
       getActiveDaysInWindow(windowDays) {
         const todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
         const minKey = TimeUtil.shiftDateKey(todayKey, -(windowDays - 1));
-        return Object.keys(this.state.days)
-          .filter(k => k >= minKey && k <= todayKey)
-          .sort()
+        return Object.keys(this.state.days).filter(k => k >= minKey && k <= todayKey).sort()
           .map(k => ({ key: k, day: this.state.days[k], totals: MacroEngine.getDayTotals(this.state.days[k]).total }))
           .filter(x => !x.day.isException && x.totals.kcal > 0);
       },
 
       renderReport() {
-        document.querySelectorAll("#donutPeriodSwitch .period-btn").forEach(b => {
-          b.classList.toggle("active", Number(b.dataset.days) === this.state.donutDays);
+        ["calTrend", "donut", "avg"].forEach(k => {
+          const prop = k === "calTrend" ? "calTrendDays" : k === "donut" ? "donutDays" : "avgDays";
+          document.querySelectorAll(`#${k}PeriodSwitch .period-btn`).forEach(b => b.classList.toggle("active", Number(b.dataset.days) === this.state[prop]));
         });
-        document.querySelectorAll("#avgPeriodSwitch .period-btn").forEach(b => {
-          b.classList.toggle("active", Number(b.dataset.days) === this.state.avgDays);
-        });
+
+        const tDays = this.state.calTrendDays, todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour), goals = this.state.goals;
+        const series = [];
+        for (let i = tDays - 1; i >= 0; i--) {
+          const k = TimeUtil.shiftDateKey(todayKey, -i);
+          const dObj = this.state.days[k];
+          const kcal = dObj ? MacroEngine.getDayTotals(dObj).total.kcal : 0;
+          series.push({ key: k, kcal, calClass: MacroEngine.evaluateDayStatus(k, dObj, todayKey, goals).calClass });
+        }
+        const maxChartKcal = Math.max(goals.maxKcal + 200, ...series.map(s => s.kcal));
+        const targetTopPct = Math.round((1 - goals.maxKcal / maxChartKcal) * 100);
+        const stepLbl = tDays <= 7 ? 1 : tDays <= 30 ? 5 : 15;
+
+        document.getElementById("calTrendChartMount").innerHTML = `
+          <div class="cal-bar-chart">
+            <div class="target-line" style="top:${targetTopPct}%;">Üst Sınır: ${goals.maxKcal} kcal</div>
+            ${series.map((s, idx) => {
+              const hPct = s.kcal > 0 ? Math.max(4, Math.round((s.kcal / maxChartKcal) * 100)) : 0;
+              let color = "#cbd5e1";
+              if (s.calClass === "c-green") color = "var(--green)";
+              else if (s.calClass === "c-yellow") color = "var(--amber)";
+              else if (s.calClass === "c-red") color = "var(--red)";
+              else if (s.calClass === "c-exc") color = "var(--indigo)";
+              const showLbl = idx % stepLbl === 0 || idx === series.length - 1;
+              return `<div class="c-bar-col"><div class="c-bar-stick" style="height:${hPct}%;background:${color};"></div>${showLbl ? `<span class="c-bar-lbl">${s.key.slice(8)}</span>` : ""}</div>`;
+            }).join("")}
+          </div>
+        `;
 
         const dList = this.getActiveDaysInWindow(this.state.donutDays);
-        let dPro = 0, dFat = 0, dCarb = 0, dFiber = 0;
-        dList.forEach(x => {
-          dPro += x.totals.protein;
-          dFat += x.totals.fat;
-          dCarb += x.totals.carb;
-          dFiber += x.totals.fiber;
-        });
-        const sumM = Math.max(0.1, dPro + dFat + dCarb + dFiber);
-        const pFat = (dFat / sumM) * 100;
-        const pPro = (dPro / sumM) * 100;
-        const pCarb = (dCarb / sumM) * 100;
+        let dPro = 0, dFat = 0, dCarb = 0;
+        dList.forEach(x => { dPro += x.totals.protein; dFat += x.totals.fat; dCarb += x.totals.carb; });
+        const totalMacroKcal = Math.max(0.1, dPro * 4 + dCarb * 4 + dFat * 9);
+        const pctPro = TimeUtil.round1(((dPro * 4) / totalMacroKcal) * 100);
+        const pctCarb = TimeUtil.round1(((dCarb * 4) / totalMacroKcal) * 100);
+        const pctFat = TimeUtil.round1(Math.max(0, 100 - pctPro - pctCarb));
+        const c1 = Math.round(pctPro * 3.6), c2 = Math.round((pctPro + pctCarb) * 3.6);
 
-        const c1 = Math.round(pFat * 3.6);
-        const c2 = Math.round((pFat + pPro) * 3.6);
-        const c3 = Math.round((pFat + pPro + pCarb) * 3.6);
-        document.getElementById("macroDonut").style.background =
-          `conic-gradient(var(--yellow) 0deg ${c1}deg, var(--pink) ${c1}deg ${c2}deg, var(--sky) ${c2}deg ${c3}deg, var(--brown) ${c3}deg 360deg)`;
-        document.getElementById("donutCenterLabel").textContent = `${TimeUtil.fmt(pPro)}% P`;
+        document.getElementById("macroDonut").style.background = `conic-gradient(var(--pro-color) 0deg ${c1}deg, var(--carb-color) ${c1}deg ${c2}deg, var(--fat-color) ${c2}deg 360deg)`;
+        document.getElementById("donutCenterLabel").innerHTML = `${TimeUtil.fmt(pctPro)}%<br><span style="font-size:10px;color:var(--muted);font-weight:600;">Protein Enerjisi</span>`;
+        document.getElementById("donutLegend").innerHTML = `
+          <span style="color:var(--pro-color)"><i class="dot" style="background:var(--pro-color)"></i>Protein %${TimeUtil.fmt(pctPro)}</span>
+          <span style="color:var(--carb-color)"><i class="dot" style="background:var(--carb-color)"></i>Karb. %${TimeUtil.fmt(pctCarb)}</span>
+          <span style="color:var(--fat-color)"><i class="dot" style="background:var(--fat-color)"></i>Yağ %${TimeUtil.fmt(pctFat)}</span>
+        `;
 
         const aList = this.getActiveDaysInWindow(this.state.avgDays);
         const divisor = Math.max(1, aList.length);
         let aKcal = 0, aPro = 0, aFat = 0, aCarb = 0, aFiber = 0;
-        aList.forEach(x => {
-          aKcal += x.totals.kcal;
-          aPro += x.totals.protein;
-          aFat += x.totals.fat;
-          aCarb += x.totals.carb;
-          aFiber += x.totals.fiber;
-        });
+        aList.forEach(x => { aKcal += x.totals.kcal; aPro += x.totals.protein; aFat += x.totals.fat; aCarb += x.totals.carb; aFiber += x.totals.fiber; });
 
-        const avgK = TimeUtil.round1(aKcal / divisor);
-        const avgP = TimeUtil.round1(aPro / divisor);
-        const avgF = TimeUtil.round1(aFat / divisor);
-        const avgC = TimeUtil.round1(aCarb / divisor);
-        const avgFb = TimeUtil.round1(aFiber / divisor);
-
-        document.getElementById("avgKcalSummary").textContent =
-          aList.length === 0
-            ? `Son ${this.state.avgDays} günde aktif veri bulunmuyor`
-            : `Son ${this.state.avgDays} gün (${aList.length} aktif gün) ortalaması: ~${TimeUtil.fmt(avgK)} kcal / gün`;
+        document.getElementById("avgKcalSummary").innerHTML = aList.length === 0
+          ? `Son ${this.state.avgDays} günde aktif kayıt bulunmuyor`
+          : `Son ${this.state.avgDays} gün (${aList.length} aktif gün) ortalaması: <strong style="color:var(--kcal-color)">~${TimeUtil.fmt(aKcal / divisor)} kcal / gün</strong>`;
 
         const cols = [
-          { lbl: "Yağ", val: avgF, color: "var(--yellow)" },
-          { lbl: "Protein", val: avgP, color: "var(--pink)" },
-          { lbl: "Karb.", val: avgC, color: "var(--sky)" },
-          { lbl: "Lif", val: avgFb, color: "var(--brown)" }
+          { lbl: "Protein", val: TimeUtil.round1(aPro / divisor), color: "var(--pro-color)" },
+          { lbl: "Karb.", val: TimeUtil.round1(aCarb / divisor), color: "var(--carb-color)" },
+          { lbl: "Yağ", val: TimeUtil.round1(aFat / divisor), color: "var(--fat-color)" },
+          { lbl: "Lif", val: TimeUtil.round1(aFiber / divisor), color: "var(--fiber-color)" }
         ];
         const maxBar = Math.max(...cols.map(x => x.val), 10);
-        document.getElementById("avgMacroBars").innerHTML = cols.map(c => {
-          const h = Math.max(4, Math.round((c.val / maxBar) * 95));
-          return `
-            <div class="avg-col">
-              <div class="avg-num">${TimeUtil.fmt(c.val)}g</div>
-              <div class="avg-rect" style="height:${h}px;background:${c.color};"></div>
-              <div class="avg-lbl">${c.lbl}</div>
-            </div>
-          `;
-        }).join("");
+        document.getElementById("avgMacroBars").innerHTML = cols.map(c => `
+          <div class="avg-col"><div class="avg-num" style="color:${c.color}">${TimeUtil.fmt(c.val)}g</div><div class="avg-rect" style="height:${Math.max(4, Math.round((c.val / maxBar) * 95))}px;background:${c.color};"></div><div class="avg-lbl">${c.lbl}</div></div>
+        `).join("");
 
         this.renderWeightChart();
       },
@@ -2330,61 +2164,42 @@ JSON ŞEMASI:
       },
 
       renderWeightChart() {
-        const entries = Object.entries(this.state.weights)
-          .filter(([, v]) => Number(v) > 0)
-          .sort(([a], [b]) => a.localeCompare(b))
-          .slice(-14);
+        document.querySelectorAll("#weightPeriodSwitch .period-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.days) === this.state.weightRangeDays));
+        const todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
+        const minKey = this.state.weightRangeDays > 0 ? TimeUtil.shiftDateKey(todayKey, -(this.state.weightRangeDays - 1)) : "0000-00-00";
+        const entries = Object.entries(this.state.weights).filter(([k, v]) => Number(v) > 0 && k >= minKey).sort(([a], [b]) => a.localeCompare(b));
+        const summaryEl = document.getElementById("weightSummaryText"), mount = document.getElementById("weightChartMount");
 
-        const summaryEl = document.getElementById("weightSummaryText");
-        const mount = document.getElementById("weightChartMount");
-
-        if (entries.length === 0) {
-          summaryEl.textContent = "Henüz tartım kaydı yok.";
-          mount.innerHTML = "";
-          return;
-        }
-
-        const first = entries[0][1];
-        const last = entries[entries.length - 1][1];
-        const diff = TimeUtil.round1(last - first);
+        if (!entries.length) { summaryEl.textContent = "Bu aralıkta tartım kaydı yok."; mount.innerHTML = ""; return; }
+        const first = entries[0][1], last = entries[entries.length - 1][1], diff = TimeUtil.round1(last - first);
         summaryEl.textContent = `Son tartım: ${TimeUtil.fmt(last)} kg (${diff > 0 ? "+" : ""}${TimeUtil.fmt(diff)} kg değişim)`;
-
-        if (entries.length === 1) {
-          mount.innerHTML = `<div class="notice">Grafik çizimi için en az 2 farklı gün tartımı girilmelidir (${entries[0][0]}: ${TimeUtil.fmt(last)} kg).</div>`;
-          return;
-        }
+        if (entries.length === 1) { mount.innerHTML = `<div class="notice">Trend çizgisi için en az 2 farklı gün tartımı girilmelidir (${entries[0][0]}: ${TimeUtil.fmt(last)} kg).</div>`; return; }
 
         const vals = entries.map(e => e[1]);
-        const minW = Math.min(...vals) - 0.5;
-        const maxW = Math.max(...vals) + 0.5;
-        const span = Math.max(0.5, maxW - minW);
+        const minW = Math.min(...vals) - 0.5, maxW = Math.max(...vals) + 0.5, span = Math.max(0.5, maxW - minW);
+        let minIdx = 0, maxIdx = 0;
+        vals.forEach((v, i) => { if (v < vals[minIdx]) minIdx = i; if (v > vals[maxIdx]) maxIdx = i; });
 
-        const pts = entries.map((e, i) => {
-          const x = 24 + (i / (entries.length - 1)) * 272;
-          const y = 115 - ((e[1] - minW) / span) * 90;
-          return { x: Math.round(x), y: Math.round(y), label: e[0].slice(5), val: e[1] };
-        });
-
+        const pts = entries.map((e, i) => ({
+          x: Math.round(26 + (i / (entries.length - 1)) * 268),
+          y: Math.round(114 - ((e[1] - minW) / span) * 86),
+          label: e[0].slice(5), val: e[1],
+          showLabel: i === 0 || i === entries.length - 1 || i === minIdx || i === maxIdx
+        }));
         const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
         mount.innerHTML = `
-          <svg class="weight-svg" viewBox="0 0 320 140">
-            <polyline fill="none" stroke="#2ec49c" stroke-width="3" points="${poly}" />
-            ${pts.map(p => `
-              <circle cx="${p.x}" cy="${p.y}" r="4" fill="#142238" />
-              <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9" fill="#0f172a" font-weight="700">${TimeUtil.fmt(p.val)}</text>
-              <text x="${p.x}" y="133" text-anchor="middle" font-size="8.5" fill="#64748b">${p.label}</text>
-            `).join("")}
+          <svg class="weight-svg" viewBox="0 0 320 145">
+            <defs><linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
+            <polygon fill="url(#wGrad)" points="26,122 ${poly} 294,122" />
+            <polyline fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+            ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${p.showLabel ? 4 : 2.3}" fill="#142238" />${p.showLabel ? `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9" fill="#0f172a" font-weight="800">${TimeUtil.fmt(p.val)}</text><text x="${p.x}" y="136" text-anchor="middle" font-size="8.5" fill="#64748b">${p.label}</text>` : ""}`).join("")}
           </svg>
         `;
       },
 
-      /* =====================================================================
-         POPUP CALENDAR (UTC-SAFE, ISTANBUL TIMEZONE ALIGNED)
-         ===================================================================== */
       openCalendarModal() {
         const [y, m] = this.state.activeDateKey.split("-").map(Number);
-        this.state.calYear = y;
-        this.state.calMonth = m - 1;
+        this.state.calYear = y; this.state.calMonth = m - 1;
         this.renderCalendarPopup();
         this.openModal("calendarModal");
       },
@@ -2397,49 +2212,32 @@ JSON ŞEMASI:
       },
 
       renderCalendarPopup() {
-        const y = this.state.calYear;
-        const m = this.state.calMonth;
-        const todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
-
-        const monthLabel = new Intl.DateTimeFormat("tr-TR", {
-          timeZone: "UTC",
-          month: "long",
-          year: "numeric"
-        }).format(new Date(Date.UTC(y, m, 1)));
-        document.getElementById("calMonthTitle").textContent = TimeUtil.toTitleCaseTR(monthLabel);
-
-        const firstUtc = new Date(Date.UTC(y, m, 1));
-        const startDow = (firstUtc.getUTCDay() + 6) % 7;
+        const y = this.state.calYear, m = this.state.calMonth, todayKey = TimeUtil.getEffectiveDateKey(this.state.goals.dayCutoffHour);
+        document.getElementById("calMonthTitle").textContent = TimeUtil.toTitleCaseTR(new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(Date.UTC(y, m, 1))));
+        const startDow = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
         const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 
-        let html = `<div class="cal-grid">`;
-        ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].forEach(d => {
-          html += `<div class="cal-dow">${d}</div>`;
-        });
+        let greenCnt = 0, yellowCnt = 0, redCnt = 0;
+        let html = `<div class="cal-grid">` + ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map(d => `<div class="cal-dow">${d}</div>`).join("");
         for (let i = 0; i < startDow; i++) html += `<div class="cal-day empty"></div>`;
-
         for (let day = 1; day <= daysInMonth; day++) {
           const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           const dObj = this.state.days[key];
           const kcal = dObj ? MacroEngine.getDayTotals(dObj).total.kcal : 0;
           const evalRes = MacroEngine.evaluateDayStatus(key, dObj, todayKey, this.state.goals);
-          const isSelected = key === this.state.activeDateKey ? "outline:2px solid var(--navy);" : "";
-          const badgeTxt = dObj?.isException ? "İstisna" : (kcal > 0 ? `~${TimeUtil.fmt(kcal)}` : "-");
-          html += `
-            <div class="cal-day ${evalRes.calClass}" style="${isSelected}" onclick="App.selectCalendarDate('${key}')">
-              <div class="cal-d-num">${day}</div>
-              <div class="cal-d-kcal">${badgeTxt}</div>
-            </div>
-          `;
+          if (evalRes.calClass === "c-green") greenCnt++;
+          else if (evalRes.calClass === "c-yellow") yellowCnt++;
+          else if (evalRes.calClass === "c-red") redCnt++;
+          const badgeTxt = dObj?.isException ? "İstisna" : (kcal > 0 ? `${Math.round(kcal)}` : "-");
+          html += `<div class="cal-day ${evalRes.calClass}" style="${key === this.state.activeDateKey ? "outline:2px solid var(--navy);" : ""}" onclick="App.selectCalendarDate('${key}')"><div class="cal-d-num">${day}</div><div class="cal-d-kcal">${badgeTxt}</div></div>`;
         }
         html += `</div>`;
+        document.getElementById("calMonthSummary").innerHTML = `<span style="color:var(--green)">● ${greenCnt} Hedefte</span><span style="color:#b45309">● ${yellowCnt} Sınır</span><span style="color:var(--red)">● ${redCnt} Dışı</span>`;
         document.getElementById("popupCalendarMount").innerHTML = html;
       },
 
       selectCalendarDate(key) {
-        if (!this.state.days[key]) {
-          this.state.days[key] = { dateKey: key, isException: false, meals: { 1: [], 2: [], 3: [] } };
-        }
+        if (!this.state.days[key]) this.state.days[key] = { dateKey: key, isException: false, meals: { 1: [], 2: [], 3: [] } };
         this.state.activeDateKey = key;
         StorageEngine.save(this.state);
         this.closeModal("calendarModal");
@@ -2447,15 +2245,14 @@ JSON ŞEMASI:
         this.renderAll();
       },
 
-      /* =====================================================================
-         SETTINGS, BACKUP EXPORT / IMPORT & PROTECTED RESET
-         ===================================================================== */
       syncSettingsInputs() {
         document.getElementById("cfgMinKcal").value = this.state.goals.minKcal;
         document.getElementById("cfgMaxKcal").value = this.state.goals.maxKcal;
         document.getElementById("cfgMinPro").value = this.state.goals.minProtein;
         document.getElementById("cfgDayCutoff").value = String(this.state.goals.dayCutoffHour || 0);
         document.getElementById("apiKeyInput").value = this.state.apiKey || "";
+        document.getElementById("cfgPrimaryModel").value = this.state.models?.primary || "gemini-2.5-flash";
+        document.getElementById("cfgFallbackModel").value = this.state.models?.fallback || "gemini-2.0-flash";
       },
 
       saveGoalsSettings() {
@@ -2463,28 +2260,33 @@ JSON ŞEMASI:
         const maxK = Math.max(minK, parseInt(document.getElementById("cfgMaxKcal").value, 10) || 1200);
         const minP = Math.max(20, parseInt(document.getElementById("cfgMinPro").value, 10) || 80);
         const cutoff = Math.min(4, Math.max(0, parseInt(document.getElementById("cfgDayCutoff").value, 10) || 0));
-
         this.state.goals = { minKcal: minK, maxKcal: maxK, minProtein: minP, dayCutoffHour: cutoff };
         StorageEngine.save(this.state);
         this.renderAll();
         alert("Hedefler ve gün dönüm saati kaydedildi.");
       },
 
-      saveApiKey() {
+      saveApiSettings() {
         this.state.apiKey = document.getElementById("apiKeyInput").value.trim();
+        this.state.models = {
+          primary: document.getElementById("cfgPrimaryModel").value.trim() || "gemini-2.5-flash",
+          fallback: document.getElementById("cfgFallbackModel").value.trim() || "gemini-2.0-flash"
+        };
         StorageEngine.save(this.state);
-        alert("Gemini API anahtarı kaydedildi.");
+        alert("Gemini API anahtarı ve model tercihleri kaydedildi.");
       },
 
       exportBackup() {
-        const payload = { ...this.state, offlineQueue: [] };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `makro-takip-yedek-${TimeUtil.getEffectiveDateKey(0)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        a.href = url; a.download = `makro-takip-yedek-${TimeUtil.getEffectiveDateKey(0)}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+
+      async copyBackupToClipboard() {
+        try { await navigator.clipboard.writeText(JSON.stringify(this.state)); this.showUndoToast("JSON yedek panoya kopyalandı"); }
+        catch { alert("Pano izni alınamadı; 'İndir' butonunu kullanabilirsin."); }
       },
 
       importBackup(event) {
@@ -2493,48 +2295,36 @@ JSON ŞEMASI:
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const parsed = JSON.parse(reader.result);
             const preservedKey = this.state.apiKey;
-            this.state = StorageEngine.migrate(parsed);
+            this.state = StorageEngine.migrate(JSON.parse(reader.result));
             if (!this.state.apiKey && preservedKey) this.state.apiKey = preservedKey;
             StorageEngine.save(this.state);
             this.renderAll();
             alert("Yedek başarıyla geri yüklendi.");
-          } catch {
-            alert("Geçersiz yedek dosyası.");
-          }
+          } catch { alert("Geçersiz yedek dosyası."); }
         };
         reader.readAsText(file);
       },
 
       loadSampleDay() {
         const { activeKey } = this.ensureActiveDay();
-        this.state.days[activeKey] = {
-          dateKey: activeKey,
-          isException: false,
-          meals: {
-            1: [
-              { id: TimeUtil.uid(), name: "Kemiksiz Klasik Soslu Tavuk", portionLabel: "Tam", grams: 180, kcal: 308.5, protein: 36.4, fat: 14.2, carb: 7.8, fiber: 1.2 },
-              { id: TimeUtil.uid(), name: "Mercimek Çorbası", portionLabel: "Yarım", grams: 130, kcal: 81.2, protein: 4.3, fat: 2.1, carb: 11.4, fiber: 2.4 },
-              { id: TimeUtil.uid(), name: "Kalem Makarna", portionLabel: "Yarım", grams: 90, kcal: 164.8, protein: 5.2, fat: 4.8, carb: 25.3, fiber: 1.6 },
-              { id: TimeUtil.uid(), name: "Düz Naneli Yoğurtlu Haydari", portionLabel: "Tam", grams: 100, kcal: 116.4, protein: 4.8, fat: 9.3, carb: 5.9, fiber: 0.7 }
-            ],
-            2: [],
-            3: []
-          }
-        };
+        const sampleItems = [
+          { id: TimeUtil.uid(), isSample: true, name: "Kemiksiz Klasik Soslu Tavuk", portionLabel: "Tam", grams: 180, kcal: 308.5, protein: 36.4, fat: 14.2, carb: 7.8, fiber: 1.2 },
+          { id: TimeUtil.uid(), isSample: true, name: "Mercimek Çorbası", portionLabel: "Yarım", grams: 130, kcal: 81.2, protein: 4.3, fat: 2.1, carb: 11.4, fiber: 2.4 },
+          { id: TimeUtil.uid(), isSample: true, name: "Kalem Makarna", portionLabel: "Yarım", grams: 90, kcal: 164.8, protein: 5.2, fat: 4.8, carb: 25.3, fiber: 1.6 },
+          { id: TimeUtil.uid(), isSample: true, name: "Düz Naneli Yoğurtlu Haydari", portionLabel: "Tam", grams: 100, kcal: 116.4, protein: 4.8, fat: 9.3, carb: 5.9, fiber: 0.7 }
+        ];
+        this.state.days[activeKey] = { dateKey: activeKey, isException: false, meals: { 1: sampleItems, 2: [], 3: [] } };
         StorageEngine.save(this.state);
         this.switchTab("daily");
         this.renderAll();
       },
 
       clearMealDataOnly() {
-        if (!confirm("Tüm öğün ve tartım kayıtları temizlenecek (Gemini API anahtarın korunur). Onaylıyor musun?")) return;
-        const preservedKey = this.state.apiKey;
-        const preservedGoals = { ...this.state.goals };
+        if (!confirm("Tüm öğün ve tartım kayıtları temizlenecek (API anahtarın ve hedeflerin korunur). Onaylıyor musun?")) return;
+        const { apiKey, goals, models } = this.state;
         this.state = StorageEngine.defaultState();
-        this.state.apiKey = preservedKey;
-        this.state.goals = preservedGoals;
+        this.state.apiKey = apiKey; this.state.goals = { ...goals }; this.state.models = { ...models };
         StorageEngine.save(this.state);
         this.renderAll();
       }
