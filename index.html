@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Makro & Öğün Takip Pro v7.4</title>
+  <title>Makro & Öğün Takip Pro v7.5</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -185,7 +185,8 @@
 
     .item-list { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
     .food-item-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 10px 12px; }
-    .food-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .food-item-card.excluded-draft { opacity: 0.65; border-style: dashed; }
+    .food-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .food-name-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
     .food-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
     .portion-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
@@ -250,11 +251,20 @@
 
     .advice-badge {
       display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px;
-      border-radius: 999px; margin-top: 5px;
+      border-radius: 999px;
     }
     .advice-badge.avoid { background: var(--red-soft); color: #991b1b; border: 1px solid rgba(239, 68, 68, 0.35); }
     .advice-badge.half { background: var(--amber-soft); color: #78350f; border: 1px solid rgba(245, 158, 11, 0.45); }
     .advice-badge.ok { background: var(--green-soft); color: #14532d; border: 1px solid rgba(22, 163, 74, 0.35); }
+
+    .step-box {
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 14px; padding: 10px 12px; margin-top: 10px; font-size: 12px;
+    }
+    .step-label {
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.03em; color: var(--muted); margin-bottom: 4px;
+    }
 
     .candidate-card {
       border: 1px solid var(--border); background: var(--surface-2); border-radius: 15px;
@@ -688,14 +698,15 @@
           </div>
           <div id="selectedMediaInfo" style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:6px;text-align:center;"></div>
           <img id="photoPreview" class="preview-img hidden" alt="Önizleme" />
-          <label for="menuHintInput">Menü / Gramaj Listesi veya Not (Örn: Çorba 200g, Tavuk 200g)</label>
-          <input id="menuHintInput" type="text" placeholder="Menüdeki yemekleri ve gramajları buraya yazabilirsin..." />
+          <label for="menuHintInput">Not / İstisna / Gramaj (Örn: patatesi yemedim, sadece köfte veya çorba 200g)</label>
+          <input id="menuHintInput" type="text" placeholder="Örn: patatesi yemedim, yarısı yenildi, gramajlar..." />
           <div class="grid-2" style="margin-top:12px;">
-            <button id="analyzePhotoBtn" class="btn btn-mint" onclick="App.runPhotoAnalysis()">🔍 Analiz Et</button>
+            <button id="analyzePhotoBtn" class="btn btn-mint" onclick="App.runPhotoAnalysis()">🔍 Ayrıştır &amp; Analiz Et</button>
             <button id="queueOfflineBtn" class="btn" onclick="App.savePhotoToOfflineQueue()">⏳ Kuyruğa Al</button>
           </div>
           <div id="photoShimmer" class="shimmer-box hidden"></div>
-          <div id="photoNotice" class="notice hidden"></div>
+          <div id="photoExtractionBox" class="step-box hidden"></div>
+          <div id="photoAdviceBox" class="step-box hidden"></div>
           <div id="photoDraftList"></div>
           <button class="btn btn-dark hidden" id="commitPhotoBtn" style="width:100%;margin-top:12px;" onclick="App.commitPhotoDraft()">✓ Seçilenleri Öğüne Ekle</button>
         </div>
@@ -1158,18 +1169,22 @@ Kullanıcı Bağlamı:
 - Hedef bant: ${ctx.goals.minKcal}-${ctx.goals.maxKcal} kcal (alt sınır hedefi ${ctx.goals.minKcal} kcal), min protein ${ctx.goals.minProtein}g.
 - Eklenen öğün: Öğün ${ctx.mealNum}. Şu ana kadar gün toplamı: ${ctx.currentDayKcal} kcal, ${ctx.currentDayProtein}g protein.
 - Öğün ${ctx.mealNum} için günün ${ctx.goals.minKcal} kcal alt sınırına kalan fark: ${ctx.neededForMinKcal} kcal; ${ctx.goals.maxKcal} kcal üst sınırına kalan alan: ${ctx.roomToMaxKcal} kcal.
-- Menü / Gramaj Listesi veya Not: "${hintText || "Belirtilmedi"}".
+- Kullanıcı Notu / İstisna / Gramaj: "${hintText || "Belirtilmedi"}".
 
-KURALLAR:
-1) Görselde tek bir ürünün besin tablosu/paketi varsa bunu TEK ürün olarak TEK kartta döndür; 100g ve 1 porsiyon sütunlarını iki ayrı ürün gibi bölme.
-2) Enerji satırında kJ ve kcal yan yanaysa küçük olan kcal değerini al, kJ değerini alma.
-3) Menü/tepsi fotoğrafıysa görseldeki yemekleri AYRI AYRI kalemlere böl ve kullanıcının verdiği listedeki yemek adı ve gramajlarla (örn. çorba 200g, tavuk 200g) birebir eşleştir; listede olmayan kalemlerde görsel porsiyondan tahmin üret.
-4) Geniş aralık verme; tek bir net küsüratlı ortalama değer döndür. Her kelimenin ilk harfi büyük olsun. baseGrams alanına baz gramajı yaz.
-5) Her kalem için "actionCode" ("avoid" | "half" | "quarter" | "ok") ve "advice" (kısa Türkçe tavsiye: örn. "Yeme — kalori aşımı riski", "Yarısını ye", "Çeyreğini ye", "Tam porsiyon uygun") üret.
-6) Öğün 2 ise toplamı ${ctx.goals.minKcal} kcal'e tamamlamaya yönelik öneri ver; kalori aşımı varsa yüksek kalorili/gereksiz ürünü "excessItem" ve "summary" içinde açıkça belirt.
+İŞLEM SIRASI ZORUNLUDUR — ÖNCE GÖRSEL + NOT AYRİŞTIRMA, SONRA TAVSİYE:
+ADIM 1 (Görsel + Not Ayrıştırma):
+- Görseldeki ortak menüleri veya bileşenleri (örneğin "kesela köfte patates" -> Köfte + Patates) ayrı bileşenlere ayır.
+- Kullanıcı notundaki ifadeleri uygula: örneğin "patatesi yemedim" veya "sadece köfte" denmişse Patates bileşenini "defaultPortion": "yemedim" ve "actionCode": "avoid" olarak ayır; yalnızca yenilen/kalan bileşenleri (örneğin Köfte) aktif ("tam", "yarim", "ceyrek") bırak.
+- Tek bir paketli ürünün besin tablosu varsa TEK ürün olarak döndür; 100g ve porsiyon sütunlarını bölme. Enerji satırında kJ ve kcal yan yanaysa küçük olan kcal değerini al.
+- "extractionSummary" alanına görselden ne görüldüğünü ve notla birlikte hangi öğelerin ayrıştırılıp hangilerinin çıkarıldığını/yemedim dendiğini yaz.
+
+ADIM 2 (Tavsiye):
+- "adviceSummary" alanını YALNIZCA not sonrası aktif/yenilen kalemlere göre yaz (örneğin patates yemedim denmişse tavsiyede patatese yer verme; sadece kalan köfte ve günün kalan kalori/protein hedefine göre öneri sun).
+- Her kalem için "actionCode" ("avoid" | "half" | "quarter" | "ok") ve "advice" üret.
+- Tek net küsüratlı ortalama değerler ver; her kelimenin ilk harfi büyük olsun.
 
 JSON ŞEMASI:
-{"summary":"kısa özet ve aşım/tamamlama notu","excessItem":"gereksiz veya yüksek kalorili ürün adı veya boş","items":[{"name":"Ürün Adı","baseGrams":200,"fullKcal":310.4,"fullProtein":38.2,"fullFat":7.4,"fullCarb":2.1,"fullFiber":0.4,"defaultPortion":"tam","actionCode":"ok","advice":"Tam porsiyon uygun"}]}`;
+{"extractionSummary":"1. adım ayrıştırma özeti","adviceSummary":"2. adım tavsiye özeti","items":[{"name":"Köfte","baseGrams":150,"fullKcal":312.4,"fullProtein":27.6,"fullFat":20.8,"fullCarb":2.4,"fullFiber":0.3,"defaultPortion":"tam","actionCode":"ok","advice":"Tam porsiyon uygun"},{"name":"Patates Kızartması","baseGrams":130,"fullKcal":346.2,"fullProtein":4.2,"fullFat":16.8,"fullCarb":44.1,"fullFiber":3.2,"defaultPortion":"yemedim","actionCode":"avoid","advice":"Notta yemedim belirtildi"}]}`;
         return GeminiEngine.callGeminiResilient(apiKey, models, [
           { text: prompt }, { inlineData: { mimeType: "image/jpeg", data: base64Clean } }
         ]);
@@ -1262,6 +1277,8 @@ JSON ŞEMASI:
       subTabs: { ai: "photo", manual: "label100", saved: "history" },
       photoBase64: null,
       photoDraft: [],
+      photoExtractionText: "",
+      photoAdviceText: "",
       smartCandidates: [],
       offlineQueueCount: 0,
       editingRef: null,
@@ -1673,10 +1690,13 @@ JSON ŞEMASI:
       openAddMealModal(mealNum) {
         this.activeMealSlot = mealNum;
         this.photoDraft = [];
+        this.photoExtractionText = "";
+        this.photoAdviceText = "";
         this.smartCandidates = [];
         document.getElementById("addModalTitle").textContent = `${mealNum === 3 ? "Ara Öğün" : `Öğün ${mealNum}`} — Yemek Ekle`;
         document.getElementById("photoDraftList").innerHTML = "";
-        document.getElementById("photoNotice").classList.add("hidden");
+        document.getElementById("photoExtractionBox").classList.add("hidden");
+        document.getElementById("photoAdviceBox").classList.add("hidden");
         document.getElementById("photoShimmer").classList.add("hidden");
         document.getElementById("commitPhotoBtn").classList.add("hidden");
         document.getElementById("smartNotice").classList.add("hidden");
@@ -1797,36 +1817,54 @@ JSON ŞEMASI:
           img.classList.remove("hidden");
           const sizeKb = Math.round((this.photoBase64.length * 3) / 4 / 1024);
           document.getElementById("selectedMediaInfo").textContent = `${file.name || "Görsel"} • ~${sizeKb} KB hazır`;
-          document.getElementById("photoNotice").classList.add("hidden");
+          document.getElementById("photoExtractionBox").classList.add("hidden");
+          document.getElementById("photoAdviceBox").classList.add("hidden");
         } catch {
           alert("Fotoğraf okunamadı.");
         }
+      },
+
+      applyLocalNoteOverrides(items, hintText) {
+        const lowerHint = (hintText || "").toLocaleLowerCase("tr-TR");
+        if (!lowerHint.trim()) return items;
+        const negatedPotato = lowerHint.includes("patates") && (lowerHint.includes("yemedim") || lowerHint.includes("çıkar") || lowerHint.includes("sadece"));
+        return items.map(it => {
+          const lowerName = it.name.toLocaleLowerCase("tr-TR");
+          if (negatedPotato && lowerName.includes("patates")) {
+            return { ...it, portionKey: "yemedim", actionCode: "avoid", advice: "Notta patates yemedim belirtildi" };
+          }
+          return it;
+        });
       },
 
       async runPhotoAnalysis() {
         if (this.isBusy) return;
         if (!this.photoBase64) { alert("Önce kamerayla çek veya galeriden fotoğraf seç."); return; }
         const apiKey = this.state.apiKey.trim();
+        const extBox = document.getElementById("photoExtractionBox");
+        const advBox = document.getElementById("photoAdviceBox");
+
         if (!apiKey) {
-          const n = document.getElementById("photoNotice");
-          n.className = "notice err";
-          n.textContent = "Gemini API anahtarı girilmemiş. Ayarlar sekmesinden ekleyebilir veya 'Kuyruğa Al' ile kaydedebilirsin.";
-          n.classList.remove("hidden");
+          extBox.className = "notice err";
+          extBox.textContent = "Gemini API anahtarı girilmemiş. Ayarlar sekmesinden ekleyebilir veya 'Kuyruğa Al' ile kaydedebilirsin.";
+          extBox.classList.remove("hidden");
+          advBox.classList.add("hidden");
           return;
         }
 
         this.isBusy = true;
         const btn = document.getElementById("analyzePhotoBtn");
-        btn.disabled = true; btn.textContent = "🌐 Aranıyor & Analiz Ediliyor...";
+        btn.disabled = true; btn.textContent = "🌐 Ayrıştırılıyor & Aranıyor...";
         document.getElementById("photoShimmer").classList.remove("hidden");
-        document.getElementById("photoNotice").classList.add("hidden");
+        extBox.classList.add("hidden");
+        advBox.classList.add("hidden");
         document.getElementById("photoDraftList").innerHTML = "";
         document.getElementById("commitPhotoBtn").classList.add("hidden");
 
         try {
           const hint = document.getElementById("menuHintInput").value.trim();
           const res = await GeminiEngine.analyzeImage(apiKey, this.state.models, this.photoBase64, hint, this.getMealContext());
-          this.photoDraft = (res.items || []).map((it, idx) => {
+          const rawDraft = (res.items || []).map((it, idx) => {
             const defPort = PORTION_MAP[it.defaultPortion] ? it.defaultPortion : "tam";
             return {
               tempId: "pd_" + idx + "_" + Math.random().toString(36).slice(2, 6),
@@ -1838,24 +1876,34 @@ JSON ŞEMASI:
               fullCarb: TimeUtil.round1(it.fullCarb || 0),
               fullFiber: TimeUtil.round1(it.fullFiber || 0),
               portionKey: defPort,
-              actionCode: it.actionCode || "ok",
-              advice: it.advice || "Tam porsiyon uygun"
+              actionCode: it.actionCode || (defPort === "yemedim" ? "avoid" : "ok"),
+              advice: it.advice || (defPort === "yemedim" ? "Yenmedi" : "Tam porsiyon uygun")
             };
           });
-          const n = document.getElementById("photoNotice");
-          n.className = "notice warn";
-          const sourceTag = res._grounded ? "İnternet Arama + " : "";
-          n.textContent = `${sourceTag}${res.summary || "Analiz tamamlandı."}`;
-          n.classList.remove("hidden");
+
+          this.photoDraft = this.applyLocalNoteOverrides(rawDraft, hint);
+          const groundedLabel = res._grounded ? " (Google Arama Doğrulamalı)" : "";
+          this.photoExtractionText = res.extractionSummary || "Görsel ve not ayrıştırıldı.";
+          this.photoAdviceText = res.adviceSummary || "Ayrıştırılan kalemlere göre porsiyon seçebilirsin.";
+
+          extBox.className = "step-box";
+          extBox.innerHTML = `<div class="step-label">1. Adım • Görsel + Not Ayrıştırma${groundedLabel}</div><div>${TimeUtil.escapeHtml(this.photoExtractionText)}</div>`;
+          extBox.classList.remove("hidden");
+
+          advBox.className = "step-box";
+          advBox.style.background = "var(--amber-soft)";
+          advBox.style.borderColor = "rgba(245, 158, 11, 0.4)";
+          advBox.innerHTML = `<div class="step-label" style="color:#78350f;">2. Adım • Kalan Kalemlere Göre Tavsiye</div><div style="color:#78350f;font-weight:600;">${TimeUtil.escapeHtml(this.photoAdviceText)}</div>`;
+          advBox.classList.remove("hidden");
+
           this.renderPhotoDraft();
         } catch (err) {
-          const n = document.getElementById("photoNotice");
-          n.className = "notice err";
-          n.textContent = `${err.message} — Fotoğrafı 'Kuyruğa Al' ile kaydedip daha sonra işleyebilirsin.`;
-          n.classList.remove("hidden");
+          extBox.className = "notice err";
+          extBox.textContent = `${err.message} — Fotoğrafı 'Kuyruğa Al' ile kaydedip daha sonra işleyebilirsin.`;
+          extBox.classList.remove("hidden");
         } finally {
           this.isBusy = false;
-          btn.disabled = false; btn.textContent = "🔍 Analiz Et";
+          btn.disabled = false; btn.textContent = "🔍 Ayrıştır & Analiz Et";
           document.getElementById("photoShimmer").classList.add("hidden");
         }
       },
@@ -1871,21 +1919,25 @@ JSON ŞEMASI:
         commitBtn.classList.remove("hidden");
         listEl.innerHTML = this.photoDraft.map(d => {
           const mult = PORTION_MAP[d.portionKey]?.mult ?? 1;
+          const isExcluded = mult <= 0;
           const k = TimeUtil.round1(d.fullKcal * mult);
           const p = TimeUtil.round1(d.fullProtein * mult);
           const c = TimeUtil.round1(d.fullCarb * mult);
           const f = TimeUtil.round1(d.fullFat * mult);
           const g = d.baseGrams ? `${TimeUtil.fmt(d.baseGrams * mult)}g` : PORTION_MAP[d.portionKey].label;
-          const badgeClass = d.actionCode === "avoid" ? "avoid" : ((d.actionCode === "half" || d.actionCode === "quarter") ? "half" : "ok");
+          const badgeClass = isExcluded || d.actionCode === "avoid"
+            ? "avoid"
+            : ((d.actionCode === "half" || d.actionCode === "quarter") ? "half" : "ok");
+          const badgeText = isExcluded ? "Yemedim (Eklenmeyecek)" : d.advice;
 
           return `
-            <div class="food-item-card" style="margin-top:8px;">
+            <div class="food-item-card ${isExcluded ? "excluded-draft" : ""}" style="margin-top:8px;">
               <div class="food-item-top">
                 <div class="food-name-group">
                   <span class="food-name">${TimeUtil.escapeHtml(d.name)}</span>
                   <span class="portion-tag">${TimeUtil.escapeHtml(g)}</span>
                 </div>
-                <span class="advice-badge ${badgeClass}">${TimeUtil.escapeHtml(d.advice)}</span>
+                <span class="advice-badge ${badgeClass}">${TimeUtil.escapeHtml(badgeText)}</span>
               </div>
               <div class="mini-macro-table">
                 <div class="mm-cell kcal"><span class="mm-val">~${TimeUtil.fmt(k)}</span><span class="mm-lbl">Kcal</span></div>
@@ -1907,6 +1959,13 @@ JSON ŞEMASI:
         const item = this.photoDraft.find(x => x.tempId === tempId);
         if (!item) return;
         item.portionKey = portionKey;
+        if (portionKey === "yemedim") {
+          item.actionCode = "avoid";
+          item.advice = "Yemedim olarak işaretlendi";
+        } else if (item.actionCode === "avoid") {
+          item.actionCode = "ok";
+          item.advice = `${PORTION_MAP[portionKey].label} porsiyon seçildi`;
+        }
         this.renderPhotoDraft();
       },
 
@@ -1970,12 +2029,18 @@ JSON ŞEMASI:
               this.state.days[job.targetDateKey] = { dateKey: job.targetDateKey, isException: false, meals: { 1: [], 2: [], 3: [] } };
             }
             const res = await GeminiEngine.analyzeImage(apiKey, this.state.models, job.photoBase64, job.hintText || "", this.getMealContext());
-            (res.items || []).forEach(it => {
-              const mult = PORTION_MAP[it.defaultPortion]?.mult ?? 1;
+            const mapped = this.applyLocalNoteOverrides((res.items || []).map(it => ({
+              ...it,
+              name: TimeUtil.toTitleCaseTR(it.name || "Yemek"),
+              portionKey: PORTION_MAP[it.defaultPortion] ? it.defaultPortion : "tam"
+            })), job.hintText || "");
+
+            mapped.forEach(it => {
+              const mult = PORTION_MAP[it.portionKey]?.mult ?? 1;
               if (mult <= 0) return;
               const grams = it.baseGrams ? TimeUtil.round1(it.baseGrams * mult) : null;
               const newItem = {
-                id: TimeUtil.uid(), name: TimeUtil.toTitleCaseTR(it.name || "Yemek"), grams,
+                id: TimeUtil.uid(), name: it.name, grams,
                 portionLabel: grams ? `${TimeUtil.fmt(grams)}g` : "Tam",
                 kcal: TimeUtil.round1((it.fullKcal || 0) * mult),
                 protein: TimeUtil.round1((it.fullProtein || 0) * mult),
