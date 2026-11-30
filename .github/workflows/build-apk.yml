@@ -41,10 +41,12 @@ jobs:
             npx cap init "Makro Takip" "com.berat.makrotakip" --web-dir=www
           fi
 
-      - name: Build Android Project & Sync
+      - name: Build Android Project, Bump Version & Sync
         run: |
           rm -rf android
           npx cap add android
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/g" android/app/build.gradle
           npx cap sync android
 
       - name: Compile Debug APK
@@ -56,5 +58,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: makro-takip-apk
+          name: makro-takip-apk-v${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
